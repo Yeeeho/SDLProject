@@ -73,47 +73,9 @@ void Skill::Activate(SkillManager* skm)
 
     //공격 스킬일 경우
     else if (skillType == "single_target") {
-        // SkillContext* skctx = new SkillContext(this, actor, targets, map);
-        // gc->mObjm->mSkCtxUpdateQueue.push(skctx);
+        SkillContext* skctx = new SkillContext(this, actor, targets, map);
+        gc->mObjm->mSkCtxUpdateQueue.push(skctx);
 
-        //hp, ap, sp 소모 체크, 먼저 스킬 데이터에서 소모량 정보를 가져온다.
-        int hpUse = SkillHelper::GetHpUse(skillData, this, actor);
-        int spUse = SkillHelper::GetSpUse(skillData, this, actor);
-        int apUse = SkillHelper::GetApUse(skillData, this, actor);
-
-        //액터의 스태미너와 ap가 충분한지 확인한다.
-        if (hpUse > actor->mCurHp) {
-            log->AddMessage("HP가 부족합니다!", y);
-            return;            
-        }
-        if (spUse > actor->mCurSp) {
-            log->AddMessage("SP가 부족합니다!", y);
-            return;            
-        }
-        if (apUse > actor->mCurAp) {
-            log->AddMessage("AP가 부족합니다!", y);
-            return;
-        }
-
-        std::string message = actor->mName + "이(가) " + skillName + "을(를) 사용합니다!";
-        log->AddMessage(message, eu::GetDemeanorColor(actor));
-
-        //액터의 스탯에서 소모량만큼 깐다.
-        actor->mCurHp -= hpUse;
-        actor->mCurSp -= spUse;
-        actor->mCurAp -= apUse;
-        gc->mUim->mBCUI->UpdateUI(actor);
-
-        //스킬의 데미지를 구해서 타겟의 체력을 깎는다.
-        int skDmg = SkillHelper::GetSkillDamage(skillData, this, actor);
-        for (Entity* ent : targets) {
-            ch.TakeDamage(ent, *gc, skDmg);
-            if (ent->mId == actor->mId && ent->mIsPawn == actor->mIsPawn) {
-                gc->mUim->mBCUI->UpdateUI(ent);
-            }
-        }
-        gc->mUim->mToolTip->mIsRenderUpdate = true;
-        skm->mTargets.clear();
     }
     else {
         SDL_Log("skill: cannot find skill type");
@@ -521,7 +483,7 @@ bool SkillAction::AffectTarget(GameContext *gctx, Skill *skill, Entity *actor, s
     namespace mh = MapHelper;
 
     json skd = skh::GetSkillData(gctx, skill->mCode);
-    
+
     //hp, ap, sp 소모 체크, 먼저 스킬 데이터에서 소모량 정보를 가져온다.
     int hpUse = SkillHelper::GetHpUse(skd, skill, actor);
     int spUse = SkillHelper::GetSpUse(skd, skill, actor);
@@ -559,6 +521,7 @@ bool SkillAction::AffectTarget(GameContext *gctx, Skill *skill, Entity *actor, s
     int skDmg = SkillHelper::GetSkillDamage(skd, skill, actor);
     for (Entity* ent : targets) {
         ch.TakeDamage(ent, *gctx, skDmg);
+
         //TODO:엔티티 스프라이트가 2x2가 되면 좆버그 날거임
         //애니메이션 컨텍스트를 애니메이션 매니저에 로드함.
         int tl = map->mTileLen;
@@ -574,6 +537,5 @@ bool SkillAction::AffectTarget(GameContext *gctx, Skill *skill, Entity *actor, s
     }
     gctx->mUim->mToolTip->mIsRenderUpdate = true;
     gctx->mSkm->mTargets.clear();
-
     return true;
 }

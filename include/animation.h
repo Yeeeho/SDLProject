@@ -23,7 +23,7 @@ class AnimationContext {
 
     //스프라이트 수명 관리
     bool mFirstTime {true};
-    //TODO: 인터벌도 데이터로 빼야한다.
+
     int mInterval {0};
     Uint64 mInitTick {0};
     Uint64 mCurrentTick {0};

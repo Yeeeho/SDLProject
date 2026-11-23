@@ -175,41 +175,54 @@ bool Texture::isLoaded()
 
 SpriteSheetManager::SpriteSheetManager()
 {
-    LoadSs();
+    LoadSs("images/entity");
+    LoadSs("images/effect");
 }
 
-void SpriteSheetManager::LoadSs()
+void SpriteSheetManager::LoadSs(std::string directoryPath)
 {
-    //먼저 리스트에서 로딩해야 할 스프라이트 시트/메타데이터를 읽어온다.
-    JsonHelper::LoadJsonFile(mSsLoadList, "images/effect/ss_list.json");
+    SDL_Log("[LOAD] Loading sprite sheets at %s", directoryPath.c_str());
+    int ssCount {0};
+    int ssMapCount {0};
+    namespace fs = std::filesystem;
+    for (const fs::directory_entry& entry : fs::recursive_directory_iterator(directoryPath)) {
+        if (entry.path().extension() == ".json") {
+            std::ifstream jsonfile(entry.path());
 
-    //리스트를 기반으로 스프라이트를 로드한다.
-    for (json ss : mSsLoadList["items"]["hit_ss"]) {
-        std::string ssname = ss.get<std::string>(); 
+            std::string filename = entry.path().stem().string();
 
-        Texture* sstex = new Texture("images/effect/hit/" + ssname + ".png");
-        mSsContainer.insert({ssname, sstex});
-        
-        json ssmap;
-        JsonHelper::LoadJsonFile(ssmap, "images/effect/hit/" + ssname + ".json");
-        mSsMapContainer.insert({ssname, ssmap});
-    } 
+            json meta = json::parse(jsonfile);
+            mSsMapContainer.insert({filename, meta});
+            ssMapCount++;
+        }
 
+        if (entry.path().extension() == ".png") {
+            std::string filename = entry.path().stem().string();
 
+            Texture* ssTex = new Texture(entry.path().string());
+            mSsContainer.insert({filename, ssTex});
+            ssCount++;
+        }
+    }
+
+    SDL_Log("--> Loaded sprite sheets: %d", ssCount);
+    SDL_Log("--> Loaded sprite sheet maps: %d", ssMapCount);
 }
 
-void SpriteSheetManager::RenderSprite(std::string name, float x, float y, float w, float h)
+//TODO: 순차탐색으로 찾는데 나중에 느려질수도 있다.
+void SpriteSheetManager::RenderSprite(std::string ss_name, std::string sprite_name, float x, float y, float w, float h)
 {
-    Texture* ss = mSsContainer[name];
-    json ssMap = mSsMapContainer[name];
+    Texture* ss = mSsContainer[ss_name];
+    json ssMap = mSsMapContainer[ss_name];
 
     json sprites = ssMap["sprites"];
     for (json sp : sprites) {
+        if (sp["filename"].get<std::string>() != sprite_name) continue;
+
         SDL_FRect fr = {sp["x"].get<float>(), sp["y"].get<float>(),
             sp["width"].get<float>(), sp["height"].get<float>() 
         };
         ss->Render(x, y, &fr, (float) w, (float) h);
-        SDL_Log("renderrrrrr");
     }
 }
 

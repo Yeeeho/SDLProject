@@ -53,14 +53,15 @@ class SpriteSheetManager {
     using json = nlohmann::json;
 
     SpriteSheetManager();
-    void LoadSs();
+    void LoadSs(std::string directoryPath);
 
     json mSsLoadList; //로딩할 스프라이트 시트의 리스트
 
     std::map<std::string, Texture*> mSsContainer;
     std::map<std::string, json> mSsMapContainer;
 
-    void RenderSprite(std::string name, float x, float y, float w, float h);
+    void RenderSprite(std::string ss_name, std::string sprite_name, float x, float y, float w, float h);
+    
     Texture* GetSpriteSheet(std::string name);
     json GetSpriteMap(std::string name);
 

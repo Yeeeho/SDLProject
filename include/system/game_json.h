@@ -17,6 +17,7 @@ class JsonManager {
 namespace JsonHelper {
     //json 파일에서 json 객체로 파싱
     bool LoadJsonFile(json& j, std::string path);
+    bool LoadJsonFiles(json& j, std::string dir);
 
     //데이터 가져오는 메서드
     void SDLLogErrorMsg(json& data, std::string datatype, std::string what);

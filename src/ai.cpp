@@ -241,12 +241,14 @@ void CombatState::UpdateSkillQueue(Npc* npc)
     SDL_Log("update skill queue: combat");
     json aidata = AIHelper::GetAIData(mGc, npc);
     //세 가중치는 합쳐서 1이 되어야 한다.
-    float atkw = aidata["attack_weight"].get<float>();
-    float defw = aidata["defense_weight"].get<float>();
-    float movw = aidata["move_weight"].get<float>();
+    //이정도로 ai 한테 자유도를 줄지는 고려해야한다.
+    // float atkw = aidata["attack_weight"].get<float>();
+    // float defw = aidata["defense_weight"].get<float>();
+    // float movw = aidata["move_weight"].get<float>();
 
     Map* map = mGc->mMapm->mCurrentMap;
     if (map->mPawns.empty()) return;
+    
     //TODO: 표적을 나름대로 찾아서 공격하게 만들자.
     Entity* p = map->mPawns[0];
     

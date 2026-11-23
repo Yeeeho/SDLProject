@@ -1,0 +1,40 @@
+{
+    "spritesheet_width": 384,
+    "spritesheet_height": 96,
+    "cell_width": 96,
+    "cell_height": 96,
+    "sprites": [
+        {
+            "filename": "brute.png",
+            "order": 0,
+            "width": 96,
+            "height": 96,
+            "x": 0,
+            "y": 0
+        },
+        {
+            "filename": "raider_brute.png",
+            "order": 1,
+            "width": 96,
+            "height": 96,
+            "x": 96,
+            "y": 0
+        },
+        {
+            "filename": "rat.png",
+            "order": 2,
+            "width": 96,
+            "height": 96,
+            "x": 192,
+            "y": 0
+        },
+        {
+            "filename": "rf_slave.png",
+            "order": 3,
+            "width": 96,
+            "height": 96,
+            "x": 288,
+            "y": 0
+        }
+    ]
+}

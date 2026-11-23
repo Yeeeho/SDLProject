@@ -235,7 +235,7 @@ void SubMapState::Render(GameContext& gc)
     gc.mObjm->mItm->Render();
     //엔티티 렌더링
     gc.mObjm->mEntm->RenderEntities(gc.mMapm->mSubMap);
-    
+
     //ui들 렌더링
     gc.mUim->mFocusIcon->RenderByCam(gc.mMapm->mSubMap->mCam);
     gc.mUim->RenderMapUIs(gc.mMapm->mSubMap);

@@ -463,7 +463,6 @@ class UIManager {
     bool mWasMouseOnMap {false};
     
     //레이아웃 관련 변수
-    //TODO: 이런거는 설정 파일로 빼라
     int mTopPanelH{60};
 };
 

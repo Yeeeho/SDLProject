@@ -204,8 +204,7 @@ EntityManager::EntityManager(GameContext* gc)
 
     mAim = new AIManager();
     mEntAI = new AI(gc);
-
-    TextureManager tm;
+    mGc = gc;
 }
 
 Npc* EntityManager::AllocNpcOnTable(GameContext* gctx, std::string code, int subMapX, int subMapY)
@@ -233,9 +232,6 @@ Npc* EntityManager::AllocNpcOnTable(GameContext* gctx, std::string code, int sub
 
     ent->mMapX = subMapX;
     ent->mMapY = subMapY;
-
-    //텍스처 할당
-    ent->mTexture->LoadFromFile(entData["img_path"].get<std::string>());
 
     //데이터 읽고 가져오기
     ent->mName = entData["name"].get<std::string>();
@@ -283,6 +279,7 @@ void EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnTy
 
     if (!pawnItems.contains(code)) {
         code = "error_pawn";
+        SDL_Log("[ERROR] Alloc Pawn on table: entity code unknown");
     }
     json pawnData = pawnItems[code];
 
@@ -305,9 +302,6 @@ void EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnTy
     pawn->mCurAp = sh::GetMaxAp(pawn); 
 
     pawn->mIsPawn = true;
-    
-    //텍스처 할당
-    pawn->mTexture->LoadFromFile(pawnData["img_path"].get<std::string>());
 
     //TODO:스킬 배우는 동작도 엔티티 생성자에서 언젠가 분리시켜야 한다.
     namespace eh = EntityHelper;
@@ -679,28 +673,38 @@ void EntityManager::FocusEntity(GameContext &gc, Map *map, Entity *ent)
     mPrevFocusedEnt = ent;
 }
 
+//모든 맵에 있는 엔티티들을 로딩하는 메서드
 void EntityManager::RenderEntities(Map *map)
 {
     for (Entity* ent : mEntTable) {
         if (!ent->mIsOnMap) continue;
-        ent->mTexture->Render(ent->mMapX - map->mCam->mSight.x, ent->mMapY - map->mCam->mSight.y,
-            nullptr, (float) map->mTileLen, (float) map->mTileLen
-        );
- 
+        RenderEntity(ent, map);
     }
+
     for (Pawn* pawn : mPawnTable) {
         if (!pawn->mIsOnMap) continue;
-        pawn->mTexture->Render(pawn->mMapX - map->mCam->mSight.x, pawn->mMapY - map->mCam->mSight.y,
-            nullptr, (float) map->mTileLen, (float) map->mTileLen
-        );
+        RenderEntity(pawn, map);
     }
+}
+
+void EntityManager::RenderEntity(Entity *ent, Map* map)
+{
+    json entItems;
+    if (ent->mIsPawn) entItems = mGc->mObjm->mJsm->mPawnDb["items"];
+    else entItems = mGc->mObjm->mJsm->mEntDb["items"];
+
+    std::string ssName = JsonHelper::GetString(entItems[ent->mCode], "ss_name");
+    // SDL_Log(ssName.c_str());
+
+    mGc->mSpsm->RenderSprite(ssName, ent->mCode + ".png",
+        ent->mMapX - map->mCam->mSight.x, ent->mMapY - map->mCam->mSight.y,
+        (float) map->mTileLen, (float) map->mTileLen
+    );
 }
 
 Entity::Entity(std::string name, int id)
 {
     mId = id;
-
-    mTexture = new Texture();
 }
 
 Skill *Entity::GetRandomSkill(GameContext* gctx, std::string type)
@@ -733,8 +737,6 @@ Pawn::Pawn(const ObjectManager& objm, std::string name, PawnType pType, int id)
 {  
     mId = id;
     mName = name;
-
-    mTexture = new Texture();
     
     //지금은 하드코딩 했는데 나중에는 인간 디폴트 데이터를 불러오게 할 수도 있다.
     mStr = 10;

@@ -20,6 +20,19 @@ bool JsonHelper::LoadJsonFile(json &j, std::string path)
     return success;
 }
 
+bool JsonHelper::LoadJsonFiles(json &j, std::string dir)
+{
+    namespace fs = std::filesystem;
+    for (const fs::directory_entry& entry : fs::directory_iterator(dir)) {
+        if (entry.path().extension() == ".json") {
+            std::ifstream jsonfile(entry.path());
+
+        }
+    }
+
+    return false;
+}
+
 void JsonHelper::SDLLogErrorMsg(json &data, std::string datatype, std::string what)
 {
     std::string message = "[ERROR] get " + datatype + " from json obj: unknown data param: ";

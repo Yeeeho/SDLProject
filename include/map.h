@@ -71,6 +71,7 @@ class Map : public Grid {
     
     //렌더링 관련
     void RenderOnUpdate();
+    void RenderEntities();
 
     SDL_Texture* mTempTex {nullptr}; //베이킹용 임시 텍스처
         

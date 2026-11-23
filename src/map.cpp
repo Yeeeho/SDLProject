@@ -218,6 +218,11 @@ void Map::RenderOnUpdate()
     mIsMapUpdate = false;
 }
 
+void Map::RenderEntities()
+{
+
+}
+
 MapTile::MapTile(int x, int y, int w, int h, std::string path)
 {
     mX = x; mY = y;

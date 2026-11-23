@@ -110,7 +110,8 @@ enum class EntitySetting {
 class EntityManager {
     public:
     EntityManager(GameContext* gc);
-    
+    GameContext* mGc {nullptr};
+
     void KillEntityOnMap(GameContext& gc, Map* map, Entity* ent);
 
     //엔티티 아이디 관리
@@ -152,6 +153,7 @@ class EntityManager {
 
     //렌더링
     void RenderEntities(Map* map);
+    void RenderEntity(Entity* ent, Map* map);
 
     //아이디 관리
     std::vector<int> mPawnIdTable;
@@ -195,9 +197,6 @@ class Entity {
 
     int mId;
     bool mIsPawn {false};
-
-    //TODO: 텍스처는 매니저만 관리하게 리팩토링 해야됨
-    Texture* mTexture {nullptr}; //엔티티 텍스처
 
     //맵 관련 
     bool mIsOnMap {false}; //맵에 있나?

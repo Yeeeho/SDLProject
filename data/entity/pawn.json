@@ -19,9 +19,9 @@
         "nameless_girl" : {
             "name" : "이름 없는 소녀",
             "img_path" : "images/entity/pawn/unique/nameless_girl.png",
+            "ss_name" : "pawn_unique_ss",
             "desc_kr" : "",
             "flags": [
-
             ]
         }
     }
