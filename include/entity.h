@@ -188,6 +188,9 @@ class Entity {
     Entity() = default;
     Entity(std::string name, int id);
 
+    //스킬 관련
+    bool LearnSkill(GameContext* gctx, std::string skillCode);
+    bool UnlearnSkill(GameContext* gctx, Skill* skill);
     Skill* GetRandomSkill(GameContext* gctx, std::string type); //특정 타입의 스킬 중 하나를 임의로 골라 반환하는 함수
 
     //식별 정보
@@ -295,5 +298,5 @@ namespace EntityHelper {
 
     Equipment* GetEquipment(Pawn* p, int itemId);
 
-    void GetSkill(GameContext* gc, Entity* ent, std::string skillCode);
+    void SetSkill(GameContext* gc, Entity* ent, std::string skillCode);
 };

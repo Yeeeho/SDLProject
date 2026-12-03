@@ -1283,10 +1283,15 @@ CharacterSkillUI::CharacterSkillUI(int x, int y, int w, int h)
     mX = x; mY = y; mW = w; mH = h;
 
     SDL_Color tc = {0x00, 0xB0, 0x00, 0xFF};
+    int count = 0;
     for (int i = 0; i < h / 40; i ++) {
+
+        if (count >= System::sSkillMemCap) break;
+
         FramedTUI* skill = new FramedTUI(x, y + i * 40, mW * 0.5, 40);
         skill->AddWord(TTFWord("-", tc, System::sFont));
         mSkillList.push_back(skill);
+        count++;
     }
 
     mSkillDesc = new FramedTUI(x + mW * 0.5, y, mW * 0.5, mH);

@@ -237,10 +237,11 @@ Npc* EntityManager::AllocNpcOnTable(GameContext* gctx, std::string code, int sub
     ent->mName = entData["name"].get<std::string>();
     ent->mCode = code;
 
+    //스킬 가져오기
     json entSkills = entData["skills"];
     for (json skill : entSkills) {
         std::string skillcode = skill.get<std::string>();
-        ent->mSkills.push_back(new Skill(skillcode, skillcode));
+        ent->LearnSkill(gctx, skillcode);
     }
     
     ent->mStr = entData["str"].get<int>();
@@ -303,11 +304,10 @@ void EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnTy
 
     pawn->mIsPawn = true;
 
-    //TODO:스킬 배우는 동작도 엔티티 생성자에서 언젠가 분리시켜야 한다.
     namespace eh = EntityHelper;
-    eh::GetSkill(gctx, pawn, "move");
-    eh::GetSkill(gctx, pawn, "punch");
-    eh::GetSkill(gctx, pawn, "pickup");
+    pawn->LearnSkill(gctx, "move");
+    pawn->LearnSkill(gctx, "punch");
+    pawn->LearnSkill(gctx, "pickup");
 
     std::string message = "pawn id: " + std::to_string(id) + " name: " + code + " is allocated";
     SDL_Log(message.c_str());
@@ -707,6 +707,35 @@ Entity::Entity(std::string name, int id)
     mId = id;
 }
 
+bool Entity::LearnSkill(GameContext* gctx, std::string skillCode)
+{
+    SDL_Log("current skill num: %d",(int) mSkills.size());
+    if ((int) mSkills.size() >= System::sSkillMemCap) {
+        SDL_Log("[INFO] skill mem cap reached, returning");
+        return false;
+    }
+
+    json sd = SkillHelper::GetSkillData(gctx->mSkm->mSkillDb, skillCode);
+    
+    Skill* skill = new Skill(skillCode, sd["name"].get<std::string>());
+    mSkills.push_back(skill);
+
+    return true;
+}
+
+bool Entity::UnlearnSkill(GameContext *gctx, Skill *skill)
+{
+    SDL_Log("[INFO] unlearning skill..");
+    auto iter = std::find(mSkills.begin(), mSkills.end(), skill);
+
+    if (iter != mSkills.end()) {
+        mSkills.erase(iter);
+        return true;
+    }
+
+    return false;
+}
+
 Skill *Entity::GetRandomSkill(GameContext* gctx, std::string type)
 {
     namespace skh = SkillHelper;
@@ -892,7 +921,7 @@ Equipment *EntityHelper::GetEquipment(Pawn *p, int itemId)
     return eq;
 }
 
-void EntityHelper::GetSkill(GameContext* gc, Entity* ent, std::string skillCode)
+void EntityHelper::SetSkill(GameContext* gc, Entity* ent, std::string skillCode)
 {
     json sd = SkillHelper::GetSkillData(gc->mSkm->mSkillDb, skillCode);
     

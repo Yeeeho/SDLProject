@@ -71,6 +71,29 @@
             }
         },
 
+        "stab" : {
+            "name" : "찌르기",
+            "type" : "single_target",
+            "target" : "single",
+            "range" : 1.5,
+            
+            "dmg" : {
+                "mod" : {
+                    "weapon_dmg_mod" : 1
+                }
+            },
+            "sp_use" : {
+                "mod" : {
+                    "weapon_sp_use_mod" : 1
+                }
+            },
+            "ap_use" : {
+                "mod" : {
+                    "weapon_ap_use_mod" : 1
+                }
+            }
+        },
+
         "basic_attack" : {
             "name" : "기본 공격",
             "type" : "single_target",
@@ -80,20 +103,20 @@
             "dmg" : {
                 "mod" : {
                     "weapon_dmg_mod" : 1,
-                    "desc" : "무기 데미지에 몇배수를 적용할지?"
+                    "//" : "무기 데미지에 몇배수를 적용할지?"
                 }
             },
 
             "sp_use" : {
                 "mod" : {
                     "weapon_sp_use_mod" : 1,
-                    "desc" : "무기의 스태미너 사용량에 몇배수를 적용할지?"
+                    "//" : "무기의 스태미너 사용량에 몇배수를 적용할지?"
                 }
             },
             "ap_use" : {
                 "mod" : {
                     "weapon_ap_use_mod" : 1,
-                    "desc" : "무기의 활동력 소모량에 몇배수를 적용할지?"
+                    "//" : "무기의 활동력 소모량에 몇배수를 적용할지?"
                 }
             }
         }

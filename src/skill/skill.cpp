@@ -324,17 +324,17 @@ int SkillHelper::GetSkillDamage(json skillData, Skill *skill, Entity *ent)
     if (dd.contains("mod")) {
         json ddMod = dd["mod"];
         if (ddMod.contains("weapon_dmg_mod")) {
-            //인벤토리의 모든 무기들 데이터를 가져옴
-            for (auto range = ent->mEqs.equal_range(EqType::Weapon);
-                range.first != range.second; range.first++
-            )
-            {
-                Equipment* eq = range.first->second;
-                if (eq == nullptr) continue;
-                int wd = range.first->second->mDamage;
-                mod = ddMod["weapon_dmg_mod"].get<float>();
-                dmg += (int) (wd * mod);
+            int wd {0};
+            //참조하는 장비가 널포인터인 경우
+            if (skill->mRefEq == nullptr) {
+                SDL_Log("[WARN] Get skill damage: skill ref equipment is nullptr!");
             }
+            //정상작동
+            else wd = skill->mRefEq->mDamage; 
+            
+            mod = ddMod["weapon_dmg_mod"].get<float>();
+            dmg += (int) (wd * mod);
+        
         }
         if (ddMod.contains("str_mod")) {
             mod = ddMod["str_mod"].get<float>();
@@ -383,6 +383,7 @@ int SkillHelper::GetSkillDamage(json skillData, Skill *skill, Entity *ent)
 int SkillHelper::GetHpUse(json skillData, Skill *skill, Entity *ent)
 {
     int hpUse = 0;
+    namespace jh = JsonHelper;
 
     if (skillData.contains("hp_use")){
         json hpu = skillData["hp_use"];

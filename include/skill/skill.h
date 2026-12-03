@@ -1,6 +1,7 @@
 #pragma once
 
 class Item;
+class Equipment;
 class GameContext;
 class Entity; class Npc;
 class ObjectManager;
@@ -13,6 +14,8 @@ class Skill {
     Skill(std::string code, std::string name);
     std::string mCode {""}; //스킬이 가지는 코드
     std::string mName {""}; //스킬의 실제 이름
+
+    Equipment* mRefEq {nullptr};
 
     void Activate(SkillManager* skm);
 };
