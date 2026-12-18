@@ -1,13 +1,14 @@
 #pragma once
 
 #include <string>
+#include "game_object.h"
 #include "item_enum.h"
 
 //전방 선언
 class ObjectManager;
 
 //아이템 최상위 인터페이스 클래스
-class Item {
+class Item : public GameObject {
     public:
     Item() = default;
 

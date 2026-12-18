@@ -3,7 +3,7 @@
 #include "system/system.h"
 #include "game_context.h"
 #include "system/game_json.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "item/item_enum.h"
 #include "item/item.h"
 #include "item/item_manager.h"
@@ -55,20 +55,7 @@ void Skill::Activate(SkillManager* skm)
     }
 
     else if (skillType == "pickup") {
-
-        if (targetItems.empty()) {
-            SDL_Log("skill: target items empty");
-            return;
-        }
-
-        Item* item = targetItems.back();
-
-        Pawn* pactor = static_cast<Pawn*> (actor);
-        bool itemPicked = gc->mObjm->mEntm->PickUpItemFromMap(*gc, targetTileId, item->mId, pactor);
-        if (!itemPicked) return; //아이템을 줍지 못했다면 리턴한다.
-        log->AddMessage(pactor->mName + "이(가) " + item->mName + "를 주웠습니다.", System::kWh);
-        gc->mObjm->mItm->mIsRenderUpdate = true;
-        gc->mUim->mToolTip->mIsRenderUpdate = true;
+        SkillAction::PickUp(gc, actor, targetItems, targetTileId);
     }
 
     //공격 스킬일 경우
@@ -442,6 +429,25 @@ Skill *SkillHelper::GetMovementSkill(Entity *ent)
     }
 
     return ret;
+}
+
+bool SkillAction::PickUp(GameContext *gctx, Entity* actor, std::vector<Item*> targetItems, int targetTileId)
+{
+        if (targetItems.empty()) {
+            SDL_Log("skill: target items empty");
+            return false; //행동에 실패하면 거짓을 반환한다.
+        }
+
+        Item* item = targetItems.back();
+
+        Pawn* pactor = static_cast<Pawn*> (actor);
+        bool itemPicked = gctx->mObjm->mEntm->PickUpItemFromMap(*gctx, targetTileId, item->mId, pactor);
+        if (!itemPicked) return false; //아이템을 줍지 못했다면 리턴한다.
+        gctx->mUim->mLogUI->AddMessage(pactor->mName + "이(가) " + item->mName + "를 주웠습니다.", System::kWh);
+        gctx->mObjm->mItm->mIsRenderUpdate = true;
+        gctx->mUim->mToolTip->mIsRenderUpdate = true;
+
+        return true; //행동을 완료함.
 }
 
 bool SkillAction::MoveOneTile(GameContext *gctx, Entity *actor, Skill *skill, int adjacentTid, int apPerTile, Map *map)

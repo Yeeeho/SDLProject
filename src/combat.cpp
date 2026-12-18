@@ -2,7 +2,7 @@
 
 #include "game_context.h"
 #include "map.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "ui.h"
 #include "entity.h"
 #include "combat.h"
@@ -44,6 +44,7 @@ void CombatHelper::TakeDamage(Entity *ent, GameContext& gc, int damageInput)
     if (DeathCheck(ent)) {
         std::string message = ent->mName + "이(가) 죽었습니다!";
         log->AddMessage(message, eh::GetRDemeanorColor(ent));
+        //TODO: 자식클래스에서 오버라이딩하게 만들어야됨. 공통부분은 래핑하고
         gc.mObjm->mEntm->KillEntityOnMap(gc, gc.mMapm->mCurrentMap, ent);
     }
 }

@@ -3,7 +3,7 @@
 #include "item/item.h"
 #include "item/item_manager.h"
 #include "system/game_json.h"
-#include "game_object.h"
+#include "object_manager.h"
 
 int Item::GetValue()
 {

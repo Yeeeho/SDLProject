@@ -4,7 +4,7 @@
 
 #include "system/system.h"
 #include "game_context.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "ui.h"
 #include "turn.h"
 #include "skill/skill.h"
@@ -73,7 +73,8 @@ int TurnManager::GetGlobalTurn()
 void TurnManager::TakeTurn(Entity *ent)
 {
     EntityManager* entm = mGc->mObjm->mEntm;
-    entm->FocusEntity(*mGc, mGc->mMapm->mCurrentMap, ent);
+    //old
+    // entm->FocusEntity(*mGc, mGc->mMapm->mCurrentMap, ent);
 
     mCurrentTarget = ent;
     mPrevTarget = ent;

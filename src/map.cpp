@@ -3,7 +3,7 @@
 #include "render.h"
 #include "shape/point.h"
 #include "game_context.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "turn.h"
 #include "map.h"
 #include "ui.h"
@@ -12,10 +12,12 @@
 #include "text.h"
 #include "texture.h"
 #include "system/system.h"
+#include "scenario.h"
 #include "square.h"
 #include "entity.h"
 #include "skill/skill.h"
 #include "move.h"
+#include "game_event.h"
 
 Grid::Grid(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, GridType gt)
 {
@@ -337,7 +339,7 @@ std::set<int> MapHelper::GetNearestTileIds(int centerTid, Map* map, unsigned int
     return res;
 }
 
-//TODO: 미완성임
+// 미완성임
 int MapHelper::GetClosestTileId(Map *map, int selfTid, std::set<int> &candidateTileIds)
 {
     std::set<int> res;
@@ -482,7 +484,7 @@ int MapHelper::GetAdjacentTID(Map *map, Direction dir, int initTID)
 MapManager::MapManager()
 {
     //오버맵에 도시 생성
-    mOverMap = new Map(0, 0, System::sWindowWidth/2 - 6 * 50 , 100, 6 ,6, 100, MapType::OverMap); //월드 맵 객체 생성
+    mOverMap = new Overmap(0, 0, System::sWindowWidth/2 - 6 * 50 , 100, 6 ,6, 100, MapType::OverMap); //월드 맵 객체 생성
     mOverMap->GenerateMapTiles();
     
     int cityIdx = mOverMap->mXTiles * mOverMap->mYTiles * 0.5 - mOverMap->mXTiles * 0.5;
@@ -490,10 +492,77 @@ MapManager::MapManager()
 
     SDL_Color tc = {0xE0, 0xE0, 0xE0, 0xFF};
 
-    mSubMap = new Map(0, 0, System::sWindowWidth*0.5 - 6*40, 100, 16, 16, 80, MapType::SubMap); //서브맵 객체 생성
+    mSubMap = new Submap(0, 0, System::sWindowWidth*0.5 - 6*40, 100, 16, 16, 80, MapType::SubMap); //서브맵 객체 생성
     mSubMap->GenerateMapTiles();
 
     mCityMap = new Map(0, 0, System::sWindowWidth*0.5 - 6*40, 100, 32, 32, 80, MapType::CityMap);
     mCityMap->GenerateCityTiles();
 }
 
+Submap::Submap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType mt) :
+Map (x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
+{
+}
+
+void Submap::Update()
+{
+    if (!mConds.empty()) UpdateCond(); //조건 객체가 존재하는 경우 컨디션을 업데이트한다.
+}
+
+//PS: 프레임마다 체크하는데 최적화할 여지가 있긴함. 우선순위는 떨어짐.
+void Submap::UpdateCond()
+{
+    
+}
+
+void Submap::CompleteCond(int idx)
+{
+    if (mConds.empty()) {
+        SDL_Log("[WARN] Complete Condition: condition container is empty!");
+        return;
+    }
+
+    SubmapCond* cond = mConds[idx];
+    if (!cond) {
+        SDL_Log("[WARN] Complete Condition: condition is null!!!");
+        return;
+    }
+
+    cond->Complete();
+    mConds.erase(mConds.begin()+idx);
+
+    delete cond;
+    cond = nullptr;
+    SDL_Log("[INFO] Completed condition");
+}
+
+bool Submap::HandleGameEvent(GameEventContext* gectx)
+{
+    if (!gectx) return false;
+
+    using ed = EventDetail;
+
+    if (gectx->mDetail == ed::EnemiesDead) {
+        int i = 0;
+        for (SubmapCond* cond : mConds) {
+            if (cond->mCondType == "dead" && cond->DoesContainDetail("all_enemies")) {
+                CompleteCond(i);
+                return true;
+            }
+            i++;
+        }
+    }
+
+    return false;
+}
+
+Overmap::Overmap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType mt) :
+Map (x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
+{
+}
+
+//WIP
+bool Overmap::HandleGameEvent(GameEventContext *gectx)
+{
+    return false;
+}

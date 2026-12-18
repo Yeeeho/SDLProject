@@ -5,7 +5,7 @@
 #include "system/system.h"
 #include "game_context.h"
 #include "scenario.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "game_state.h"
 #include "ui.h"
 #include "render.h"

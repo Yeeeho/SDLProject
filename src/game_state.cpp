@@ -7,7 +7,7 @@
 #include "turn.h"
 #include "skill/skill.h"
 #include "scenario.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "system/system.h"
 #include "camera.h"
 #include "map.h"
@@ -199,6 +199,7 @@ void SubMapState::Update(GameContext& gc)
     gc.mTurnm->Update();
 
     gc.mMapm->mSubMap->mCam->Move();
+    gc.mMapm->mSubMap->Update();
     gc.mObjm->UpdateObjects();
 
     gc.mUim->UpdateGridToolTip(gc.mUim->mToolTipGrid);

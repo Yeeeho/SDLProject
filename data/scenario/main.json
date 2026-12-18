@@ -44,13 +44,12 @@
             "cond" : [
                 {
                     "type" : "dead",
-                    "target" : "all_enemies"
+                    "where" : "submap",
+                    "details" : ["all_enemies"],
+                    "restrictions" : ["cannot_escape"]
                 }
-            ],
-            "where" : "submap",
-            "restriction" : [
-                "cannot_escape"
-            ]
+            ]  
+            
         },
         {
             "type" : "under_construction"

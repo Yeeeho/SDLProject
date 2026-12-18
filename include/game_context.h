@@ -8,7 +8,7 @@ class TurnManager;
 class RenderManager;
 class ObjectManager;
 class UIManager;
-class SkillManager;
+class SkillManager; class EventManager;
 struct EventContext;
 
 struct GameContext {
@@ -24,7 +24,8 @@ struct GameContext {
     MapManager* mMapm {nullptr};
     ObjectManager* mObjm {nullptr};
     UIManager* mUim {nullptr};
-    SkillManager* mSkm {nullptr};
+    SkillManager* mSkm {nullptr};  
+    EventManager* mEvm {nullptr};
 
     EventContext* mEvCtx {nullptr};
 };

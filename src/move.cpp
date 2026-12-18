@@ -1,7 +1,7 @@
 #include "pch.h"
 
 #include "game_context.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "item/item_manager.h"
 #include "move.h"
 #include "ui.h"

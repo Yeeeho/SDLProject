@@ -4,11 +4,41 @@
 
 using json = nlohmann::json;
 
+class GameObject;
 struct GameContext;
 class Map;
+class Submap; class Overmap;
+class Entity;
 class Item; class ItemManager;
 class UIManager;
 class ObjectManager;
+
+//맵 객체에 발행하는 조건 리스너 객체
+//발행시 원하는 조건을 생성자 파라미터에 입력한다.
+
+class SubmapCond {
+    public:
+    //만족되는 조건을 필드로 가지고 있고 업데이트에서 검사하며, 만약 모든 조건이 충족되면
+    //제한을 제거하고 시나리오를 업데이트한다.
+    //업데이트는 맵 객체가 하고 컨디션 객체는 데이터만 가지고 있는다.
+
+    //이 객체가 맵에 발행되는 순간 제약도 동시에 유효하며, 조건이 만족될때까지 제약은 유지된다.
+    SubmapCond(std::string condtype, std::vector<std::string>& details, std::vector<GameObject*>& targets, std::vector<std::string>& restricts);
+
+    bool DoesContainDetail(std::string detail);
+    void Complete();
+
+    //조건 정보
+    std::string mCondType {""}; //조건 타입
+    std::vector<std::string> mDetails; //조건 세부 목록
+
+    //제한이 해결되기 위한 조건들을 나열할 필드
+    bool mIsTargetAll {false}; //타겟 전부가 목표인가
+    std::vector<GameObject*> mTargets; //타겟목록
+
+    //실제로 맵에 적용되는 제약들을 나열할 필드
+    std::vector<std::string> mRestricts; //제약목록
+};
 
 //디폴트 시나리오.
 class Scenario {
@@ -27,6 +57,10 @@ class Scenario {
     virtual void LoadCityMap(GameContext& gc);
 
     virtual void Update(GameContext& gc);
+
+    //스폰관련
+    void SpawnEntity(GameContext* gctx, Map* map, json entdata);
+    void SpawnItem(GameContext* gctx, Map* map, json itemdata);
 
     //비 가상함수들
     //시나리오 진행 업데이트
@@ -73,6 +107,8 @@ class ScenarioManager {
     //현재 시나리오 설정
     void SetCurrentScenario(Scenario* sc, GameContext& gc);
     void DestroyCurrentScenario();
+
+    void PublishSubmapCond(SubmapCond* cond, Submap* submap);
 
     //이벤트 핸들랑
     void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);

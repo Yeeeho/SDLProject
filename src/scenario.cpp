@@ -4,7 +4,7 @@
 #include "game_context.h"
 #include "game_state.h"
 #include "system/game_json.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "item/item_manager.h"
 #include "turn.h"
 #include "map.h"
@@ -14,6 +14,8 @@
 #include "texture.h"
 #include "ui.h"
 #include "entity.h"
+
+using json = nlohmann::json;
 
 void Scenario::LoadScenarioData(GameContext& gc)
 {
@@ -35,6 +37,42 @@ void Scenario::Update(GameContext& gc)
 {
 }
 
+void Scenario::SpawnEntity(GameContext *gctx, Map* map, json entdata)
+{
+    std::string code = JsonHelper::GetString(entdata, "code");
+    std::string demeanor = JsonHelper::GetString(entdata, "demeanor");
+    
+    int tileId = JsonHelper::GetInt(entdata, "tile_id");
+
+
+    Npc* npc = gctx->mObjm->mEntm->AllocNpcOnTable(gctx, code, -1, -1);
+    //태도를 결정한다.
+    if (demeanor == "hostile") npc->mDemeanor = Demeanor::Hostile;
+    else if (demeanor == "friendly") npc->mDemeanor = Demeanor::Friendly;
+    else if (demeanor == "neutral") npc->mDemeanor = Demeanor::Neutral;
+    gctx->mObjm->mEntm->SpawnEntityOnMap(*gctx->mObjm, map, npc, tileId);
+}
+void Scenario::SpawnItem(GameContext *gctx, Map *map, json itemdata)
+{
+    ItemHelper ih;
+    std::string code = JsonHelper::GetString(itemdata, "code");
+    std::string itype = JsonHelper::GetString(itemdata, "item_type");
+    ItemType itemType = ih.GetItemType(itype);
+    int tileId = JsonHelper::GetInt(itemdata, "tile_id");
+    int count = JsonHelper::GetInt(itemdata, "count");
+    
+    Item* it {nullptr};
+    if (itemType == ItemType::Equipment) {
+        EqType et = ih.GetEqType(itemdata);
+        it = gctx->mObjm->mItm->MakeEq(*gctx->mObjm, code, et);
+    }
+    else {
+        it = gctx->mObjm->mItm->MakeItem(*gctx->mObjm, code, itemType);
+    }
+    //구한 데이터를 기반으로 아이템 객체를 생성하고 맵에 스폰한다.
+    gctx->mObjm->mItm->SpawnItemOnMap(map, tileId, it);
+}
+
 void Scenario::UpdateScenario(GameContext& gc)
 {
     if (!mIsScUpdate) return;
@@ -44,6 +82,7 @@ void Scenario::UpdateScenario(GameContext& gc)
     ScenarioHelper snh;
     ItemHelper ih;
     json section = mData["items"][mScProgress];
+    namespace jh = JsonHelper;
 
     std::string sType = JsonHelper::GetString(section, "type");
     std::string message = "scenario type: " + sType;
@@ -76,36 +115,11 @@ void Scenario::UpdateScenario(GameContext& gc)
             
             if (JsonHelper::GetString(item, "type") == "single_ent") {
                 SDL_Log("scenario: spawning single entity");
-                std::string code = JsonHelper::GetString(item, "code");
-                std::string demeanor = JsonHelper::GetString(item, "demeanor");
-                
-                int tileId = JsonHelper::GetInt(item, "tile_id");
-            
-                Npc* npc = gc.mObjm->mEntm->AllocNpcOnTable(&gc, code, -1, -1);
-                //태도를 결정한다.
-                if (demeanor == "hostile") npc->mDemeanor = Demeanor::Hostile;
-                else if (demeanor == "friendly") npc->mDemeanor = Demeanor::Friendly;
-                else if (demeanor == "neutral") npc->mDemeanor = Demeanor::Neutral;
-                gc.mObjm->mEntm->SpawnEntityOnMap(*gc.mObjm, map, npc, tileId);
+                SpawnEntity(&gc, map, item);
             }
             if (JsonHelper::GetString(item, "type") == "single_item") {
                 //시나리오 데이터에서 코드, 아이템타입, 타일 아이디를 구한다.
-                std::string code = JsonHelper::GetString(item, "code");
-                std::string itype = JsonHelper::GetString(item, "item_type");
-                ItemType itemType = ih.GetItemType(itype);
-                int tileId = JsonHelper::GetInt(item, "tile_id");
-                int count = JsonHelper::GetInt(item, "count");
-                
-                Item* it {nullptr};
-                if (itemType == ItemType::Equipment) {
-                    EqType et = ih.GetEqType(item);
-                    it = gc.mObjm->mItm->MakeEq(*gc.mObjm, code, et);
-                }
-                else {
-                    it = gc.mObjm->mItm->MakeItem(*gc.mObjm, code, itemType);
-                }
-                //구한 데이터를 기반으로 아이템 객체를 생성하고 맵에 스폰한다.
-                gc.mObjm->mItm->SpawnItemOnMap(map, tileId, it);
+                SpawnItem(&gc, map, item);
             }
         }
         mScProgress += 1; //시나리오를 자동으로 진행시키고,
@@ -113,6 +127,32 @@ void Scenario::UpdateScenario(GameContext& gc)
     }
     else if (sType == "wait") {
         //일단 전투시스템부터 만들자
+        if (section.contains("cond")) {
+            json& conds = section["cond"];
+
+            for (json& cond : conds) {
+                //cond 데이터 읽기
+                std::string condType = jh::GetString(cond, "type");
+                std::string where = jh::GetString(cond, "where");
+
+                std::vector<std::string> restrictions;
+                for (json restriction : cond["restrictions"]) {
+                    restrictions.push_back(restriction.get<std::string>());
+                }
+
+                std::vector<std::string> details;
+                 for (json detail : cond["details"]) {
+                    details.push_back(detail.get<std::string>());
+                }
+
+                std::vector<GameObject*> targets;
+
+
+                //컨디션 객체 필드를 선언
+                
+                if (where == "submap") gc.mScm->PublishSubmapCond(new SubmapCond(condType, details, targets, restrictions), gc.mMapm->mSubMap);
+            }
+        }
     }
 
     mIsScUpdate = false;
@@ -272,6 +312,11 @@ void ScenarioManager::DestroyCurrentScenario()
     if (mCurrentSc != nullptr) delete mCurrentSc;
 }
 
+void ScenarioManager::PublishSubmapCond(SubmapCond* cond, Submap *submap)
+{
+    submap->mConds.push_back(cond);
+}
+
 void ScenarioManager::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mouseY)
 {
 
@@ -311,4 +356,26 @@ Map *ScenarioHelper::GetMap(GameContext &gc, std::string where)
     }
 
     return map;
+}
+
+SubmapCond::SubmapCond(std::string condType, std::vector<std::string>& details, std::vector<GameObject *>& targets, std::vector<std::string>& restricts)
+{
+    mCondType = condType;
+    mDetails = details;
+    mTargets = targets;
+    mRestricts = restricts;
+}
+
+bool SubmapCond::DoesContainDetail(std::string detail)
+{
+    for (std::string mDetail : mDetails) {
+        if (mDetail == detail) return true;
+    }
+
+    return false;
+}
+
+void SubmapCond::Complete()
+{
+    SDL_Log("[INFO] Submap Condition: complete");
 }

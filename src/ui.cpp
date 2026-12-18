@@ -6,7 +6,7 @@
 #include "render.h"
 #include "math.h"
 #include "game_context.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "game_state.h"
 #include "texture.h"
 #include "text.h"

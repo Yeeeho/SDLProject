@@ -3,7 +3,7 @@
 #include "system/system.h"
 #include "game_context.h"
 #include "system/game_json.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "game_state.h"
 #include "map.h"
 #include "entity.h"

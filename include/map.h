@@ -54,6 +54,7 @@ enum class MapType {
     Default, OverMap, SubMap, CityMap
 };
 
+struct GameEventContext;
 class Map : public Grid {
     public:
     Map(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
@@ -74,7 +75,9 @@ class Map : public Grid {
     void RenderEntities();
 
     SDL_Texture* mTempTex {nullptr}; //베이킹용 임시 텍스처
-        
+
+    //게임 이벤트 처리    
+
     //턴 제어
     int mCurrentTurn {0};
     //타입
@@ -90,6 +93,31 @@ class Map : public Grid {
     std::map<int, ItemStack*> mItemStackMap; //int: 타일 아이디
 
     //지형지물(추가 예정)
+};
+
+class SubmapCond;
+class Submap : public Map {
+    public:
+    Submap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
+
+    void Update();
+
+    void UpdateCond();
+    void CompleteCond(int i);
+
+    std::vector<SubmapCond*> mConds;
+
+    //이벤트 처리
+    bool HandleGameEvent(GameEventContext* gectx);
+    //제약 처리
+
+};
+
+class Overmap : public Map {
+    public:
+    Overmap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
+
+    bool HandleGameEvent(GameEventContext* gectx);
 };
 
 //전방선언
@@ -121,9 +149,9 @@ class MapManager {
     MapManager();
 
     //오버맵에서 사용할 월드맵 객체다.
-    Map* mOverMap {nullptr};
+    Overmap* mOverMap {nullptr};
     //탐험/전투가 일어나는 맵이다.
-    Map* mSubMap {nullptr};
+    Submap* mSubMap {nullptr};
     //도시의 맵이다.
     Map* mCityMap {nullptr};
 

@@ -5,6 +5,8 @@
 #include <string>
 #include <unordered_map>
 
+#include "game_object.h"
+
 //전방 선언
 struct GameContext;
 class AIManager;
@@ -183,7 +185,7 @@ struct BodyPart {
     int mStatus {0}; //타입 바꿔야한다. 지금은 임시
 };
 
-class Entity {
+class Entity : public GameObject {
     public:
     Entity() = default;
     Entity(std::string name, int id);

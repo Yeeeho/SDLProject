@@ -3,7 +3,7 @@
 #include "math.h"
 #include "shape/point.h"
 #include "ai.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "game_context.h"
 #include "system/system.h"
 #include "system/game_json.h"

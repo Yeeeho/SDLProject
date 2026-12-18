@@ -6,7 +6,7 @@
 #include "system/game_json.h"
 #include "system/game_random.h"
 #include "game_context.h"
-#include "game_object.h"
+#include "object_manager.h"
 #include "ui.h"
 #include "event_context.h"
 #include "map.h"
@@ -20,6 +20,7 @@
 #include "skill/skill_enum.h"
 #include "ai.h"
 #include "util.h"
+#include "game_event.h"
 
 using json = nlohmann::json;
 
@@ -340,6 +341,12 @@ void EntityManager::KillEntityOnMap(GameContext& gc, Map* map, Entity* ent)
     else {
         DeallocEntityOnTable(&gc, ent->mId);
     }
+
+    //이벤트 발송
+    
+    if (map->mNpcs.empty() && map->mMapType == MapType::SubMap) {
+        gc.mEvm->DispatchEvent(new GameEventContext {EventTarget::Submap, EventDetail::EnemiesDead});
+    } 
 }
 
 int EntityManager::GetValidPawnId()
