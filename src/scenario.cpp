@@ -80,7 +80,6 @@ void Scenario::UpdateScenario(GameContext& gc)
     SDL_Log("update scenario");
 
     ScenarioHelper snh;
-    ItemHelper ih;
     json section = mData["items"][mScProgress];
     namespace jh = JsonHelper;
 
@@ -147,10 +146,9 @@ void Scenario::UpdateScenario(GameContext& gc)
 
                 std::vector<GameObject*> targets;
 
-
                 //컨디션 객체 필드를 선언
                 
-                if (where == "submap") gc.mScm->PublishSubmapCond(new SubmapCond(condType, details, targets, restrictions), gc.mMapm->mSubMap);
+                if (where == "submap") gc.mScm->PublishCondition(new Condition(condType, details, targets, restrictions), gc.mMapm->mSubMap);
             }
         }
     }
@@ -312,7 +310,7 @@ void ScenarioManager::DestroyCurrentScenario()
     if (mCurrentSc != nullptr) delete mCurrentSc;
 }
 
-void ScenarioManager::PublishSubmapCond(SubmapCond* cond, Submap *submap)
+void ScenarioManager::PublishCondition(Condition* cond, Submap *submap)
 {
     submap->mConds.push_back(cond);
 }
@@ -358,7 +356,7 @@ Map *ScenarioHelper::GetMap(GameContext &gc, std::string where)
     return map;
 }
 
-SubmapCond::SubmapCond(std::string condType, std::vector<std::string>& details, std::vector<GameObject *>& targets, std::vector<std::string>& restricts)
+Condition::Condition(std::string condType, std::vector<std::string>& details, std::vector<GameObject *>& targets, std::vector<std::string>& restricts)
 {
     mCondType = condType;
     mDetails = details;
@@ -366,7 +364,7 @@ SubmapCond::SubmapCond(std::string condType, std::vector<std::string>& details, 
     mRestricts = restricts;
 }
 
-bool SubmapCond::DoesContainDetail(std::string detail)
+bool Condition::DoesContainDetail(std::string detail)
 {
     for (std::string mDetail : mDetails) {
         if (mDetail == detail) return true;
@@ -375,7 +373,7 @@ bool SubmapCond::DoesContainDetail(std::string detail)
     return false;
 }
 
-void SubmapCond::Complete()
+void Condition::Complete()
 {
     SDL_Log("[INFO] Submap Condition: complete");
 }

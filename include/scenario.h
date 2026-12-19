@@ -16,14 +16,14 @@ class ObjectManager;
 //맵 객체에 발행하는 조건 리스너 객체
 //발행시 원하는 조건을 생성자 파라미터에 입력한다.
 
-class SubmapCond {
+class Condition {
     public:
     //만족되는 조건을 필드로 가지고 있고 업데이트에서 검사하며, 만약 모든 조건이 충족되면
     //제한을 제거하고 시나리오를 업데이트한다.
     //업데이트는 맵 객체가 하고 컨디션 객체는 데이터만 가지고 있는다.
 
     //이 객체가 맵에 발행되는 순간 제약도 동시에 유효하며, 조건이 만족될때까지 제약은 유지된다.
-    SubmapCond(std::string condtype, std::vector<std::string>& details, std::vector<GameObject*>& targets, std::vector<std::string>& restricts);
+    Condition(std::string condtype, std::vector<std::string>& details, std::vector<GameObject*>& targets, std::vector<std::string>& restricts);
 
     bool DoesContainDetail(std::string detail);
     void Complete();
@@ -108,7 +108,7 @@ class ScenarioManager {
     void SetCurrentScenario(Scenario* sc, GameContext& gc);
     void DestroyCurrentScenario();
 
-    void PublishSubmapCond(SubmapCond* cond, Submap* submap);
+    void PublishCondition (Condition* cond, Submap* submap);
 
     //이벤트 핸들랑
     void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);

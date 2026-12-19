@@ -522,7 +522,7 @@ void Submap::CompleteCond(int idx)
         return;
     }
 
-    SubmapCond* cond = mConds[idx];
+    Condition* cond = mConds[idx];
     if (!cond) {
         SDL_Log("[WARN] Complete Condition: condition is null!!!");
         return;
@@ -544,7 +544,7 @@ bool Submap::HandleGameEvent(GameEventContext* gectx)
 
     if (gectx->mDetail == ed::EnemiesDead) {
         int i = 0;
-        for (SubmapCond* cond : mConds) {
+        for (Condition* cond : mConds) {
             if (cond->mCondType == "dead" && cond->DoesContainDetail("all_enemies")) {
                 CompleteCond(i);
                 return true;

@@ -95,7 +95,7 @@ class Map : public Grid {
     //지형지물(추가 예정)
 };
 
-class SubmapCond;
+class Condition;
 class Submap : public Map {
     public:
     Submap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
@@ -105,7 +105,7 @@ class Submap : public Map {
     void UpdateCond();
     void CompleteCond(int i);
 
-    std::vector<SubmapCond*> mConds;
+    std::vector<Condition*> mConds;
 
     //이벤트 처리
     bool HandleGameEvent(GameEventContext* gectx);
