@@ -28,28 +28,9 @@ void MoveManager::MoveEntity(Map* map, Entity* ent) {
     ent->mYspeed = 0;
 }
 
-//쓰지마라.
-void MoveManager::MoveEntityTo(Map *map, Entity *ent, MapTile *tile1, MapTile *tile2)
+void MoveManager::MoveEntityTo(Map *map, Entity *ent, Vector2 xy)
 {
-    std::vector<int> ids;
-    namespace mh = MapHelper;
-    ids = mh::GetTilesIdBetween(map, tile1, tile2);
-    if (ids.size() < 2) return; //제자리
- 
-    //T이 반복문 하자있다.
-    for (int i = 0; i < ids.size(); i++) {
-        std::unordered_map<std::string, int> xy1 = mh::PosXYByTileId(ids[i], map);
-        std::unordered_map<std::string, int> xy2 = mh::PosXYByTileId(ids[i+1], map);
-        int xDiff = xy2["x"] - xy1["x"];
-        int yDiff = xy2["y"] - xy2["y"];
-
-        if (xDiff != 0 && yDiff != 0) {
-            //대각선 이동, 이걸 조건문으로 필터링하는 이유는 대각선일땐 이동력을 더 소모해야 하기 때문.
-        }
-
-        SetEntitySpeed(ent ,xDiff, yDiff);
-        MoveEntity(map, ent);
-    }
+    MoveEntityTo(map, ent, ent->mTileId, map->mMapTileMap[xy]->mId);
 }
 
 //개간단한 함수다.

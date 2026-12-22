@@ -24,6 +24,12 @@ struct Vector2 {
     public:
     int x {0};
     int y {0};
+
+    bool operator<(const Vector2& other) const {
+        if (x != other.x) return x < other.x;
+
+        return y < other.y;
+    }
 };
 
 class Math {

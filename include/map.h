@@ -83,6 +83,7 @@ class Map : public Grid {
     //타입
     MapType mMapType {MapType::Default};
     std::vector<MapTile*> mMapTiles; //맵타일들 담는 컨테이너
+    std::map<Vector2, MapTile*> mMapTileMap; //xy인덱스로 맵타일을 담는 컨테이너
 
     //엔티티
     //아니 분리하지마 코드 더 더러워짐

@@ -18,6 +18,15 @@
             }
         },
 
+        "teleport_system" : {
+            "//" : "시스템용 텔레포트.",
+            "name" : "teleport_system",
+            "type" : "teleport",
+            "img_path" : "images/icons/skill/move.png",
+            "target" : "single",
+            "range" : 9999
+        },
+
         "pickup" : {
             "name" : "줍기",
             "type" : "pickup",

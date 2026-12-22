@@ -23,6 +23,14 @@
 #include "skill/skill.h"
 #include "event_context.h"
 
+UI::UI(int x, int y, int w, int h)
+{
+    mX = x; mY = y; mW = w; mH = h;
+
+    TextureManager tm;
+    mTempTex = tm.CreateTempTexture(System::sRenderer, mW, mH);
+}
+
 void UI::HandleEvent(SDL_Event &e, GameContext &gc, float mouseX, float mouseY)
 {
 }
@@ -200,6 +208,8 @@ UIManager::UIManager(GameContext& gc)
     mLogUI = new LogUI(System::sWindowWidth - 280, 100, 240, 800);
     mLogUI->mIsRender = true; //그냥 켜놓음
 
+    mTopBarUI = new TopbarUI(0, 0, System::sWindowWidth, System::sWindowWidth/24);
+
     mCharacterSheet = new CharacterSheetUI(
         System::sWindowWidth * 0.5 - 600, System::sWindowHeight * 0.5 - 400,
         1200, 800, &gc 
@@ -219,17 +229,23 @@ UIManager::UIManager(GameContext& gc)
     );
 }
 
-void UIManager::InitTopBar()
+void UIManager::InitSubmapUIs()
 {
-    //탑 바 패널 생성
-
-    //ui 객체들 생성
-    TextUI* turnTui = new TextUI(70, 0);
-    SDL_Color tc = {0x00, 0xD0, 0x00, 0xFF};
+    
+    mGc->mUim->mMapChangeBtn1 = new Button(400, System::sWindowHeight - 120, 120, 60, "오버맵(M)", BtnType::OverMap);
+    mGc->mUim->mMapChangeBtn2 = new Button(400, System::sWindowHeight - 60, 120, 60, "도시(T)", BtnType::City);
 }
 
-void UIManager::InitUIs()
+void UIManager::InitOvermapUIs()
 {
+    mGc->mUim->mMapChangeBtn1 = new Button(400, System::sWindowHeight - 120, 120, 60, "서브맵(N)", BtnType::SubMap);
+    mGc->mUim->mMapChangeBtn2 = new Button(400, System::sWindowHeight - 60, 120, 60, "도시(T)", BtnType::City);
+}
+
+void UIManager::InitCityUIs()
+{
+    mGc->mUim->mMapChangeBtn1 = new Button(400, System::sWindowHeight - 120, 100, 60, "오버맵(M)", BtnType::OverMap);
+    mGc->mUim->mMapChangeBtn2 = new Button(400, System::sWindowHeight - 60, 100, 60, "서브맵(N)", BtnType::SubMap);
 }
 
 void UIManager::HandleUIEvent(SDL_Event &e, GameContext& gc, float mouseX, float mouseY)
@@ -269,6 +285,9 @@ void UIManager::HandleMapUIEvent(SDL_Event &e, GameContext& gc, Map *map, float 
     HandleMapToolTipEvent(e, *gc.mGsm, mx, my);
     mQSUI->HandleEvent(e, gc, map, mx, my);
     gc.mTurnm->HandleEvent(e, mx, my);
+
+    if (mMapChangeBtn1) mMapChangeBtn1->HandleEvent(e, gc, mx, my);
+    if (mMapChangeBtn2) mMapChangeBtn2->HandleEvent(e, gc, mx, my);
 }
 
 void UIManager::RenderUIs()
@@ -302,6 +321,7 @@ void UIManager::RenderMapUIs(Map* map)
 
     if (!mDialogueUI->mIsRender) mTurnOverBtn->Render();
     
+    mTopBarUI->Render();
     mCharacterSheet->Render();
     mQSUI->Render();
     RenderMapToolTip(mToolTipGrid);
@@ -312,6 +332,9 @@ void UIManager::RenderMapUIs(Map* map)
 
     mSaveBtn->Render();
     mLoadBtn->Render();
+
+    if (mMapChangeBtn1) mMapChangeBtn1->Render();
+    if (mMapChangeBtn2) mMapChangeBtn2->Render();
 }
 
 void UIManager::PopBackUI()
@@ -327,6 +350,15 @@ void UIManager::PopBackUI()
 
 void UIManager::DestroyUIs()
 {
+    if (mMapChangeBtn1) {
+        delete mMapChangeBtn1; 
+        mMapChangeBtn1 = nullptr;
+    }
+    if (mMapChangeBtn2) {
+        delete mMapChangeBtn2;
+        mMapChangeBtn2 = nullptr;
+    }
+
     for (auto ui : uiMap) {
         //ui 텍스처 파괴 로직
         if (ui.second->mTempTex != nullptr) {
@@ -338,6 +370,7 @@ void UIManager::DestroyUIs()
     }
 
     uiMap.clear();
+    SDL_Log("[INFO] UIManager: UIs destroyed");
 }
 
 void UIManager::LoadInvToolTip(Grid *grid, int tileId)
@@ -1382,20 +1415,15 @@ void CharacterSkillUI::RenderThings()
     mSkillDesc->Render();
 }
 
-CharacterSheetUI::CharacterSheetUI(int x, int y, int w, int h, GameContext* gc)
+CharacterSheetUI::CharacterSheetUI(int x, int y, int w, int h, GameContext* gc) : UI(x, y, w, h)
 {
     mGc = gc;
-
-    mX = x; mY = y; mW = w; mH = h;
 
     mInvTab = new Button(0, 0, 120, 60, "인벤토리", BtnType::Default);
     mSkillTab = new Button(120, 0, 120, 60, "스킬", BtnType::Default);
 
     mInvUI = new InventoryUI(x, y, 0, 60, w, h - 60, 64, gc);
     mCsUI = new CharacterSkillUI(0, 60, w, h - 60);
-
-    TextureManager tm;
-    mTempTex = tm.CreateTempTexture(System::sRenderer, w, h);
 }
 
 void CharacterSheetUI::Activate()
@@ -1470,13 +1498,8 @@ void CharacterSheetUI::RenderThings()
     if (mInvUI->mIsRender) mInvUI->RenderThings();
 }
 
-QuickSkillUI::QuickSkillUI(int x, int  y, int w, int h, GameContext& gc)
+QuickSkillUI::QuickSkillUI(int x, int  y, int w, int h, GameContext& gc) : UI(x, y, w, h)
 {
-    mX = x; mY = y; mW = w; mH = h;
-
-    TextureManager tm;
-    mTempTex = tm.CreateTempTexture(System::sRenderer, mW, mH);
-
     mGc = &gc;
 }
 
@@ -1625,10 +1648,8 @@ void QuickSkillUI::Deactivate()
     mGc->mMapm->mCurrentMap->mCanHandleEvent = true;
 }
 
-BottomCharacterUI::BottomCharacterUI(int x, int y, int w, int h)
+BottomCharacterUI::BottomCharacterUI(int x, int y, int w, int h) : UI(x, y, w, h)
 {
-    mX = x; mY = y; mW = w; mH = h;
-
     mMainStat = new FramedTUI(0, 0, w * 0.5, h);
     mStatEffect = new FramedTUI(w * 0.5, 0, w * 0.5, h);
     SDL_Color c = {0x00, 0xB0, 0x00, 0xFF};
@@ -1658,9 +1679,6 @@ BottomCharacterUI::BottomCharacterUI(int x, int y, int w, int h)
     mMainStat->AddWord(TTFWord("/0", wg, System::sFont));
 
     mStatEffect->AddWord(TTFWord("건강한 아이입니다.", wg, System::sFont));
-
-    TextureManager tm;
-    mTempTex = tm.CreateTempTexture(System::sRenderer, mW, mH);
 }
 
 void BottomCharacterUI::UpdateUI(Entity *ent)
@@ -1854,7 +1872,7 @@ LogUI::LogUI(int x, int y, int w, int h)
     mBody = new FramedTUI(0, 0, w, h);
     mBody->mTui->mLineSpacing = 6;
 
-    TextureManager tm; 
+    TextureManager tm;
     mTempTex = tm.CreateTempTexture(System::sRenderer, mW, mH);
 }
 
@@ -1925,4 +1943,16 @@ void UIHelper::AddEntityData(TextUI *tui, Entity *ent)
     tui->AddWord(TTFWord(System::sFont, TextType::NewLine));
 }
 
+TopbarUI::TopbarUI(int x, int y, int w, int h) : UI(x, y, w, h)
+{
+    mIsRender = true;
+    mIsRenderUpdate = true;
+}
 
+void TopbarUI::RenderThings()
+{
+    Texture t;
+    SDL_SetTextureScaleMode(t.mTexture, SDL_SCALEMODE_NEAREST);
+    t.LoadFromFile("images/ui/topbar.png");
+    t.Render(0.f, 0.f, nullptr, (float) mW, (float) mH);
+}

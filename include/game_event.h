@@ -1,5 +1,9 @@
 #pragma once
 
+class Skill; 
+class Entity;
+class Map;
+
 enum class EventDetail {
     EnemiesDead
 };
@@ -14,6 +18,26 @@ struct GameEventContext {
     EventTarget mTarget;
     EventDetail mDetail;
 };
+
+struct GameContext;
+struct SkillContext;
+
+class GameEvent {
+    public:
+    GameEvent(GameContext* gctx);
+
+    GameContext* mGctx;
+};
+
+class MapEvent : public GameEvent {
+    public:
+    MapEvent(GameContext* gctx);
+    void SetSkillCtx(SkillContext* skctx);
+    void Trigger();
+
+    private:
+    SkillContext* mSkCtx;
+};               
 
 class Map; class GameContext;
 

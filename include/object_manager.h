@@ -24,8 +24,11 @@ class ObjectManager {
     //업데이트
     void UpdateObjects();
     void UpdateEntities(GameContext* gc);
+
+    //스킬 큐
     void UpdateSkCtx();
-    
+    void QueueSkillCtx(SkillContext* skctx);
+
     bool mIsUpdating {false};
     bool mUpdateInQueue {false};
 

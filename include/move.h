@@ -1,6 +1,7 @@
 #pragma once
 
 #include <queue>
+#include "math.h"
 
 class Npc;
 class UIManager;
@@ -16,13 +17,10 @@ class MoveManager {
     ObjectManager* mObjm {nullptr};
 
     void SetEntitySpeed(Entity* ent, int xspd, int yspd);
+
     void MoveEntity(Map* map, Entity* ent);
-    void MoveEntityTo(Map* map, Entity* ent, MapTile* tile1, MapTile* tile2);
-
+    void MoveEntityTo(Map* map, Entity* ent, Vector2 xy);
     void MoveEntityTo(Map* map, Entity* ent, int currentTileId, int targetTileId);
-
-    Uint64 mMs {0};
-    Uint64 mMaxFrameCapMs {500};
 };
 
 enum class MoveErrorCode {

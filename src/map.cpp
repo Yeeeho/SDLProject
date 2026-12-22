@@ -171,6 +171,7 @@ void Map::GenerateMapTiles()
             tile->mId = id;
 
             mMapTiles.push_back(tile);
+            mMapTileMap[Vector2 {j, i}] = tile;
 
             id++;
         }

@@ -29,6 +29,7 @@ class Skill;
 class UI {
     public:
     UI() = default;
+    UI(int x, int y, int w, int h);
 
     virtual void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);
 
@@ -122,17 +123,19 @@ class Button : public UI {
     public:
     Button(int x, int y, int w, int h, std::string text, BtnType BtnType);
     ~Button();
-    void Destroy();
-
+    
     void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY) override;
     bool IsMouseIn(float mx, float my);
-
+    
     void RenderThings() override;
     void RenderThings(int x, int y);
-
+    
     TextUI* mTui {nullptr};
-
+    
     BtnType mType;
+
+    private:
+    void Destroy();
 };
 
 //툴팁
@@ -354,6 +357,13 @@ class BottomCharacterUI : public UI{
     FramedTUI* mStatEffect {nullptr}; //상태이상들을 보여주는 ui 컴포넌트
 };
 
+class TopbarUI : public UI {
+    public:
+    TopbarUI(int x, int y, int w, int h);
+
+    void RenderThings() override;
+};
+
 enum class ItemMenuBtnIdx {
     Equip, Unequip, Use, Modify, Examine, Dispose
 };
@@ -406,9 +416,11 @@ class UIManager {
     //ui 컨테이너, 삭제 고려
     std::map<std::string, UI*> uiMap;
     
-    void InitTopBar(); //탑 바를 초기화하는 녀석
-    void InitUIs(); //게임 상태마다 초기화 할 ui들을 초기화
-    
+    //게임 상태에 진입시 초기화
+    void InitSubmapUIs();
+    void InitOvermapUIs();
+    void InitCityUIs();
+
     //파괴자
     void DestroyUIs();
     
@@ -441,6 +453,9 @@ class UIManager {
     IconUI* mFocusIcon {nullptr}; //맵 타일 포커스 아이콘
     TileHLUI* mTileHLUI {nullptr}; //맵 타일 강조 ui
 
+    //탑바
+    TopbarUI* mTopBarUI {nullptr};
+
     //로그
     LogUI* mLogUI {nullptr};
     //대화창
@@ -449,6 +464,10 @@ class UIManager {
     QuickSkillUI* mQSUI {nullptr};
     //캐릭터 하단 간략화 정보창
     BottomCharacterUI* mBCUI {nullptr};
+    //맵 뷰 변경 버튼
+    Button* mMapChangeBtn1 {nullptr};
+    Button* mMapChangeBtn2 {nullptr};
+
     //캐릭터 정보창
     CharacterSheetUI* mCharacterSheet {nullptr};
     

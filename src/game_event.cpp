@@ -3,6 +3,7 @@
 #include "game_event.h"
 #include "map.h"
 #include "game_context.h"
+#include "object_manager.h"
 
 EventManager::EventManager(GameContext *gctx)
 {
@@ -38,4 +39,24 @@ bool EventManager::HandleGameEvent()
 
     SDL_Log("[INFO] Event manager: game event handled");
     return eventHandled;
+}
+
+GameEvent::GameEvent(GameContext *gctx)
+{
+    mGctx = gctx;
+}
+
+MapEvent::MapEvent(GameContext *gctx) : GameEvent(gctx)
+{
+
+}
+
+void MapEvent::SetSkillCtx(SkillContext *skctx)
+{
+    mSkCtx = skctx;
+}
+
+void MapEvent::Trigger()
+{
+    mGctx->mObjm->QueueSkillCtx(mSkCtx);
 }

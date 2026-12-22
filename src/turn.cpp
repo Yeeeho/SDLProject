@@ -22,7 +22,7 @@ void TurnManager::Enter(Map *map)
 {
     SDL_Log("turnmanager enter map");
     mCurrentMap = map;
-    UpdateTurn();
+    if (mCurrentMap->mCurrentTurn == 0) UpdateTurn();
 }
 
 void TurnManager::HandleEvent(SDL_Event &e, float mx, float my)
@@ -45,10 +45,7 @@ void TurnManager::IncTurn()
 void TurnManager::IncCurMapTurn()
 {
     mCurrentMap->mCurrentTurn += 1;
-    
-    std::string sbmt = std::to_string(mSubMapTurn);
-    std::string message = "current submap turn: " + sbmt;
-    SDL_Log(message.c_str());
+    SDL_Log("current map turn: %d", mCurrentMap->mCurrentTurn);
 }
 
 int TurnManager::GetCurMapTurn()
@@ -150,7 +147,7 @@ void TurnManager::UpdateTurn()
     while (true) {
         if (mPawnIdx < (int) mCurrentMap->mPawns.size()) {
             //pc가 턴을 잡음
-            IncTurn();
+            IncCurMapTurn();
             SDL_Log("turn manager: target set to pawn");
             target = mCurrentMap->mPawns[mPawnIdx];
             mPawnIdx += 1;
@@ -159,7 +156,7 @@ void TurnManager::UpdateTurn()
         }
         else if (mNpcIdx < (int) mCurrentMap->mNpcs.size()) {
             //npc가 턴을 잡음
-            IncTurn();
+            IncCurMapTurn();
             SDL_Log("turn manager: target set to npc");
             target = mCurrentMap->mNpcs[mNpcIdx];
             mNpcIdx += 1;

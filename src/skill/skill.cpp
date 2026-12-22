@@ -28,12 +28,9 @@ void Skill::Activate(SkillManager* skm)
     std::string skillName = skm->mSkillData["name"].get<std::string>();
     std::string skillType = skm->mSkillData["type"].get<std::string>();
 
-    CombatHelper ch;
-
     namespace eu = EntityHelper;
 
     GameContext* gc = skm->mGc;
-    LogUI* log = gc->mUim->mLogUI;
     Entity* actor = skm->mActor;
     Map* map = skm->mMap;
     std::vector<Item*>& targetItems = skm->mTargetItems;
@@ -42,11 +39,6 @@ void Skill::Activate(SkillManager* skm)
     json skillData = skm->mSkillData;
 
     int targetTileId = skm->mTileIds.back();
-    MapTile* targetTile = skm->mMap->mMapTiles[targetTileId];
-
-    SDL_Color r = {0xB0, 0x40, 0x40, 0xFF};
-    SDL_Color g = {0x40, 0xB0, 0x40, 0xFF};
-    SDL_Color y = {0xB0, 0xB0, 0x40, 0xFF};
 
     //이동 스킬일 경우
     if (skillType == "movement") {
@@ -108,6 +100,15 @@ SkillContext::SkillContext(Skill *skill, Entity *actor, Entity *target, Map *map
     mMap = map;
 }
 
+SkillContext::SkillContext(Skill *skill, Entity *actor, Map *map, Vector2 xy)
+{
+    mSkill = skill;
+    mActor = actor;
+    mMap = map;
+
+    mTargetTileXys.push_back(xy);
+}
+
 bool SkillContext::Activate(GameContext *gctx)
 {
     using namespace std;
@@ -132,6 +133,11 @@ bool SkillContext::Activate(GameContext *gctx)
         //타겟 tid가 한개 이상일 경우
         SkillAction::MoveOneTile(gctx, mActor, mSkill, mTargetTIds[0], apPerTile, mMap);
         mTargetTIds.erase(mTargetTIds.begin());
+    }
+
+    if (stype == "teleport") {
+        MoveManager(gctx->mUim, gctx->mObjm).MoveEntityTo(mMap, mActor, mTargetTileXys[0]);
+        return false;
     }
 
     if (stype == "single_target") {

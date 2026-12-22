@@ -41,16 +41,24 @@ void Scenario::SpawnEntity(GameContext *gctx, Map* map, json entdata)
 {
     std::string code = JsonHelper::GetString(entdata, "code");
     std::string demeanor = JsonHelper::GetString(entdata, "demeanor");
-    
+    bool isPawn = JsonHelper::GetBool(entdata, "is_pawn");
     int tileId = JsonHelper::GetInt(entdata, "tile_id");
 
-
-    Npc* npc = gctx->mObjm->mEntm->AllocNpcOnTable(gctx, code, -1, -1);
+    Entity* ent {nullptr};
+    //pc를 생성하는 경우 
+    if (isPawn) {
+        bool isUnique = JsonHelper::GetBool(entdata, "is_unique");
+        if (isUnique) ent = gctx->mObjm->mEntm->AllocPawnOnTable(gctx, code, PawnType::Unique); 
+        else ent = gctx->mObjm->mEntm->AllocPawnOnTable(gctx, code, PawnType::Procedural); 
+    }
+    //npc를 생성하는 경우
+    else ent = gctx->mObjm->mEntm->AllocNpcOnTable(gctx, code, -1, -1);
+    
     //태도를 결정한다.
-    if (demeanor == "hostile") npc->mDemeanor = Demeanor::Hostile;
-    else if (demeanor == "friendly") npc->mDemeanor = Demeanor::Friendly;
-    else if (demeanor == "neutral") npc->mDemeanor = Demeanor::Neutral;
-    gctx->mObjm->mEntm->SpawnEntityOnMap(*gctx->mObjm, map, npc, tileId);
+    if (demeanor == "hostile") ent->mDemeanor = Demeanor::Hostile;
+    else if (demeanor == "friendly") ent->mDemeanor = Demeanor::Friendly;
+    else if (demeanor == "neutral") ent->mDemeanor = Demeanor::Neutral;
+    gctx->mObjm->mEntm->SpawnEntityOnMap(*gctx->mObjm, map, ent, tileId);
 }
 void Scenario::SpawnItem(GameContext *gctx, Map *map, json itemdata)
 {
@@ -87,7 +95,13 @@ void Scenario::UpdateScenario(GameContext& gc)
     std::string message = "scenario type: " + sType;
     SDL_Log(message.c_str());
 
+    if (sType == "utility") {
+        std::string detail = jh::GetString(section, "detail");
+        if (detail == "update_turn") gc.mTurnm->UpdateTurn();
+    }
+
     if (sType == "dialogue") {
+        mIsDialogueUpdate = true;
         //어느 섹션의 대화인지를 찾아서 가져온다.
         JsonHelper::LoadJsonFile(mDialogue, JsonHelper::GetString(section, "path"));
         
@@ -111,12 +125,11 @@ void Scenario::UpdateScenario(GameContext& gc)
 
         json items = section["items"];
         for (json item : items) {
-            
             if (JsonHelper::GetString(item, "type") == "single_ent") {
                 SDL_Log("scenario: spawning single entity");
                 SpawnEntity(&gc, map, item);
             }
-            if (JsonHelper::GetString(item, "type") == "single_item") {
+            else if (JsonHelper::GetString(item, "type") == "single_item") {
                 //시나리오 데이터에서 코드, 아이템타입, 타일 아이디를 구한다.
                 SpawnItem(&gc, map, item);
             }
@@ -253,12 +266,13 @@ void NGScenario::LoadScenarioData(GameContext& gc)
 
 void NGScenario::LoadSubMap(GameContext& gc)
 {
-    SDL_Log("load entities for new game scenario at submap");
-    gc.mObjm->mEntm->AllocPawnOnTable(&gc, "nameless_girl", PawnType::Unique);
-    SDL_Log("entities loaded");
+    //old
+    // SDL_Log("load entities for new game scenario at submap");
+    // gc.mObjm->mEntm->AllocPawnOnTable(&gc, "nameless_girl", PawnType::Unique);
+    // SDL_Log("entities loaded");
 
-    gc.mObjm->mEntm->SpawnEntityOnMap(*gc.mObjm, gc.mMapm->mSubMap, gc.mObjm->mEntm->mPawnTable[0], 34);
-    SDL_Log("entities spawned at submap");
+    // gc.mObjm->mEntm->SpawnEntityOnMap(*gc.mObjm, gc.mMapm->mSubMap, gc.mObjm->mEntm->mPawnTable[0], 34);
+    // SDL_Log("entities spawned at submap");
 }
 
 void NGScenario::LoadOverMap(GameContext& gc)

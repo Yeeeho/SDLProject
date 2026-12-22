@@ -271,7 +271,7 @@ void EntityManager::AllocNpcOnTable(GameContext *gctx, Grid* grid, int tileId, s
     AllocNpcOnTable(gctx, code, xy.mX, xy.mY);
 }
 
-void EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnType pType)
+Pawn* EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnType pType)
 {
     int id = GetValidPawnId();
 
@@ -312,6 +312,8 @@ void EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnTy
 
     std::string message = "pawn id: " + std::to_string(id) + " name: " + code + " is allocated";
     SDL_Log(message.c_str());
+
+    return pawn;
 }
 
 void EntityManager::DeallocEntityOnTable(GameContext* gctx, int id)

@@ -71,7 +71,7 @@ class Scenario {
     //공용 대화 업데이트 메서드
     void UpdateDialogue(GameContext& gc, json d);
     int mDialogueProgress {0};
-    bool mIsDialogueUpdate {true};
+    bool mIsDialogueUpdate {false};
     bool mIsDialogueEnd {true}; //하나의 대화 객체가 끝났을때, 기본값 건들지 말것
 };
 

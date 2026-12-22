@@ -1,5 +1,7 @@
 #pragma once
 
+#include "math.h"
+
 class Item;
 class Equipment;
 class GameContext;
@@ -28,6 +30,7 @@ struct SkillContext {
     SkillContext(Skill*, Entity* actor, const std::vector<int>& tileIds, Map* map);
     SkillContext(Skill*, Entity* actor, std::vector<Entity*>& targets, Map* map);
     SkillContext(Skill*, Entity* actor, Entity* target, Map* map);
+    SkillContext(Skill*, Entity* actor, Map* map, Vector2 xy);
 
     bool Activate(GameContext* gctx);
 
@@ -37,6 +40,7 @@ struct SkillContext {
     std::vector<Item*> mTargetItems;
     std::vector<Entity*> mTargetEnts;
     std::vector<int> mTargetTIds;
+    std::vector<Vector2> mTargetTileXys;
 };
 
 //스킬 내부에서 최소단위의 행동을 정의하는 클래스
