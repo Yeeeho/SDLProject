@@ -650,11 +650,10 @@ void EntityManager::FocusEntity(GameContext &gc, Map *map, Entity *ent)
     std::string message = "focusing on " + ent->mName;
     SDL_Log(message.c_str());
     
+    //TODO: 미리 로드해놔라
     //엔티티 태도에 따라 포커스 텍스처를 변경.
-    gc.mUim->mFocusIcon->SetDimension(ent->mMapX, ent->mMapY, map->mTileLen, map->mTileLen);
-    if (ent->mDemeanor == Demeanor::Neutral) gc.mUim->mFocusIcon->mTex->LoadFromFile("images/ui/focus.png");
-    else if (ent->mDemeanor == Demeanor::Friendly) gc.mUim->mFocusIcon->mTex->LoadFromFile("images/ui/focus_friendly.png");
-    else if (ent->mDemeanor == Demeanor::Hostile) gc.mUim->mFocusIcon->mTex->LoadFromFile("images/ui/focus_hostile.png");
+    gc.mUim->mFocusIcon->SetRenderTarget(ent);
+    gc.mUim->mFocusIcon->ChangeByDemeanor(ent);
     gc.mUim->mFocusIcon->mIsRender = true;
 
     gc.mUim->mTileHLUI->ClearTileIds();

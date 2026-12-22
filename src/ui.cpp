@@ -859,14 +859,26 @@ void IconUI::Render()
 {
     if (!mIsRender) return;
 
-    mTex->Render(mX, mY, nullptr, mW, mH);
+    if (mTargetMap) {
+        if (mTargetEnt) RenderByEnt();
+        else if (!mTargetEnt) RenderByMap();
+    }
 }
 
-void IconUI::RenderByCam(Camera *cam)
+void IconUI::RenderByMap()
 {
-    if (!mIsRender) return;
+    Camera* cam = mTargetMap->mCam;
+    mTex->Render(mX - cam->mSight.x, mY - cam->mSight.y, nullptr,
+        mTargetMap->mTileLen, mTargetMap->mTileLen
+    );
+}
 
-    mTex->Render(mX - cam->mSight.x, mY - cam->mSight.y, nullptr, mW, mH);
+void IconUI::RenderByEnt()
+{
+    Camera* cam = mTargetMap->mCam;
+    mTex->Render(mTargetEnt->mMapX - cam->mSight.x, mTargetEnt->mMapY - cam->mSight.y,
+        nullptr, mTargetMap->mTileLen, mTargetMap->mTileLen
+    );
 }
 
 void IconUI::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mouseY)
@@ -883,9 +895,27 @@ void IconUI::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mous
     if (e.type != SDL_EVENT_MOUSE_BUTTON_UP || !System::sIsLeftMouseClicked) return;
 }
 
+void IconUI::SetTargetMap(Map *map)
+{
+    mTargetMap = map;
+}
+
+void IconUI::SetRenderTarget(Entity *ent)
+{
+    mTargetEnt = ent;
+    ChangeByDemeanor(ent);
+}
+
 void IconUI::SetDimension(int x, int y, int w, int h)
 {
     mX = x; mY = y; mW = w; mH = h;
+}
+
+void IconUI::ChangeByDemeanor(Entity *ent)
+{
+    if (ent->mDemeanor == Demeanor::Neutral) mTex->LoadFromFile("images/ui/focus.png");
+    else if (ent->mDemeanor == Demeanor::Friendly) mTex->LoadFromFile("images/ui/focus_friendly.png");
+    else if (ent->mDemeanor == Demeanor::Hostile) mTex->LoadFromFile("images/ui/focus_hostile.png");
 }
 
 DialogueUI::DialogueUI(float x, float y)

@@ -49,7 +49,6 @@ void MoveManager::MoveEntityTo(Map *map, Entity *ent, int currentTId, int target
     originTile->mIsEntOn = false;
     targetTile->mIsEntOn = true;
     //포커스 스프라이트 업데이트
-    mUim->mFocusIcon->SetDimension(ent->mMapX, ent->mMapY, map->mTileLen, map->mTileLen);
     mObjm->mItm->mIsRenderUpdate = true;
     //툴팁도 업데이트
     mUim->mToolTip->mIsRenderUpdate = true;

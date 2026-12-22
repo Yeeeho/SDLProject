@@ -172,17 +172,25 @@ class IconUI {
     IconUI(int x, int y, int width, int height, std::string path);
 
     void Render();
-    void RenderByCam(Camera* cam);
+    void RenderByMap();
+    void RenderByEnt();
     void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);
 
+    //setter
+    void SetTargetMap(Map* map);
+    void SetRenderTarget(Entity* ent);
+
     void SetDimension(int x, int y, int w, int h);
+    void ChangeByDemeanor(Entity* ent);
 
     Texture* mTex {nullptr};
 
     bool mIsRender {false};
-
+    
     private:
     int mX {0}, mY {0}, mW {0}, mH {0};
+    Entity* mTargetEnt {nullptr};
+    Map* mTargetMap {nullptr};
 };
 
 class ScenarioManager;

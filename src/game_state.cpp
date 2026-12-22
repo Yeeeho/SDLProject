@@ -173,6 +173,7 @@ void SubMapState::Enter(GameContext& gc)
     Map* map = gc.mMapm->mSubMap;
     gc.mMapm->mCurrentMap = map;
 
+    gc.mUim->mFocusIcon->SetTargetMap(gc.mMapm->mSubMap);
     gc.mUim->InitSubmapUIs();
     gc.mUim->mToolTipGrid = map;
     gc.mTurnm->Enter(map);
@@ -235,7 +236,7 @@ void SubMapState::Render(GameContext& gc)
     gc.mObjm->mEntm->RenderEntities(gc.mMapm->mSubMap);
 
     //ui들 렌더링
-    gc.mUim->mFocusIcon->RenderByCam(gc.mMapm->mSubMap->mCam);
+    gc.mUim->mFocusIcon->Render();
     gc.mUim->RenderMapUIs(gc.mMapm->mSubMap);
     gc.mUim->RenderUIs();
 
