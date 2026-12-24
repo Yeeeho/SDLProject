@@ -32,6 +32,7 @@ class GameEvent {
 class MapEvent : public GameEvent {
     public:
     MapEvent(GameContext* gctx);
+    MapEvent(GameContext* gctx, SkillContext* skctx); //생성과 동시에 컨텍스트 설정
     void SetSkillCtx(SkillContext* skctx);
     void Trigger();
 

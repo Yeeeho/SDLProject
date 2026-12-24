@@ -46,9 +46,9 @@ struct SkillContext {
 //스킬 내부에서 최소단위의 행동을 정의하는 클래스
 namespace SkillAction {
     
-    //하나씩 이동시키는 함수
     bool PickUp(GameContext *gctx, Entity* actor, std::vector<Item*> targetItems, int targetTileId);
     bool MoveOneTile(GameContext* gctx, Entity* actor, Skill* skill, int adjacentTid, int apPerTile, Map* map);
+    bool MapToMapTp(GameContext* gctx, Entity* actor, Skill* skill, Map* map);    
     bool AffectTarget(GameContext* gctx, Skill* skill, Entity* actor, std::vector<Entity*> targets, Map* map);
 };
 

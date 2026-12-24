@@ -59,6 +59,9 @@ class Scenario {
     virtual void Update(GameContext& gc);
 
     //스폰관련
+    void StaticSpawn(GameContext* gctx, Map* map, json& items);
+    
+    void SpawnTeam(GameContext* gctx, Overmap* map, json& teamdata);
     void SpawnEntity(GameContext* gctx, Map* map, json entdata);
     void SpawnItem(GameContext* gctx, Map* map, json itemdata);
 
@@ -102,7 +105,7 @@ class NGScenario : public Scenario {
 
 class ScenarioManager {
     public:
-    ScenarioManager();
+    ScenarioManager(GameContext* gctx);
 
     //현재 시나리오 설정
     void SetCurrentScenario(Scenario* sc, GameContext& gc);
@@ -118,7 +121,9 @@ class ScenarioManager {
     void LoadThings(GameContext& gc); //상태가 바뀔 때 한번 로드됨
     void ClearThings(GameContext& gc);
 
+    GameContext* mGctx {nullptr};
     Scenario* mCurrentSc {nullptr};
+
     private:
     Scenario* mNextSc {nullptr};
 };

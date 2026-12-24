@@ -11,13 +11,13 @@ class UIManager;
 class SkillManager; class EventManager;
 struct EventContext;
 
-struct GameContext {
+struct GameContext {    
     GameContext();
     
     RenderManager* mRenderM {nullptr};
     AnimationManager* mAnim {nullptr};
     SpriteSheetManager* mSpsm {nullptr};
-
+    
     GameStateManager* mGsm {nullptr};
     ScenarioManager* mScm {nullptr};
     TurnManager* mTurnm {nullptr};
@@ -26,6 +26,6 @@ struct GameContext {
     UIManager* mUim {nullptr};
     SkillManager* mSkm {nullptr};  
     EventManager* mEvm {nullptr};
-
+    
     EventContext* mEvCtx {nullptr};
 };

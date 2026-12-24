@@ -145,24 +145,6 @@ void ItemManager::HandleItemEvent(SDL_Event& e, GameContext* gc, Item* item, flo
     }
 }
 
-int ItemManager::GetValidId()
-{
-    for (int i = 0; i < kMaxItemId; i++) {
-        if (mIdTable[i] == 0) continue;
-        int ret = mIdTable[i];
-        mIdTable[i] = 0;
-        return ret;
-    }
-
-    SDL_Log("ran out of item index!");
-    return -1;
-}
-
-void ItemManager::ReturnId(int id)
-{
-    mIdTable[id] += id;
-}
-
 void ItemManager::StackItemOnMap(Map *map, int tileId, Item *item)
 {
     if (map->mItemStackMap.find(tileId) == map->mItemStackMap.end()) {
@@ -281,7 +263,7 @@ void ItemManager::RenderItems()
 
 void ItemManager::RenderItem(Item* item)
 {
-    SDL_Log("rendering an item");
+    // SDL_Log("rendering an item");
     SDL_Log(std::to_string((int) item->mType).c_str());
     ItemHelper ih;
     Map* currentMap = mGc->mMapm->mCurrentMap;
@@ -290,7 +272,7 @@ void ItemManager::RenderItem(Item* item)
     float itemY = (float) (xy["y"] * currentMap->mTileLen + currentMap->mOffsetY);
 
     RenderItem(item, itemX, itemY, currentMap->mTileLen, currentMap->mTileLen);
-    SDL_Log("rendered an item");
+    // SDL_Log("rendered an item");
 }
 
 void ItemManager::RenderItem(Item* item, float x, float y, float w, float h) 

@@ -1,11 +1,13 @@
 #pragma once
 
+#include <json.hpp>
 #include <array>
 #include <queue>
 #include <string>
 #include <unordered_map>
 
 #include "game_object.h"
+#include "math.h"
 
 //전방 선언
 struct GameContext;
@@ -31,13 +33,18 @@ class Team {
     //식별용 아이디
     int mId = 0;
     //게임에서 사용할 이름
-    std::string mName = "";
+    std::string mName {""};
+    std::string mCode {""}; //데이터베이스 식별용 코드
 
     //오버맵에 존재하는가, 렌더링 제어용 플래그
     bool isOnMap = false;
     //오버맵 위치
     int mMapPosX, mMapPosY = 0;
-    int mTileId;
+
+    //타일셋 좌표
+    Vector2 mXy {-1, -1};
+
+    int mTileId {-1};
 
     //팀 멤버 제한
     int mMaxMember = 4;
@@ -57,10 +64,12 @@ class PawnTeam : public Team{
 };
 
 enum class TeamSetting {
-    MaxTeam = 32, MaxPawnTeam = 4
+    MaxTeam = 32, MaxPawnTeam = 8
 };
 
 class MapTile;
+
+using json = nlohmann::json;
 
 class TeamManager {
     public:
@@ -70,16 +79,17 @@ class TeamManager {
     void RenderOnUpdate(Map* map);
 
     //테이블에 실제 데이터를 할당하고 해제하는 함수
-    void AllocTeamOnTable(std::string name, std::string path, int id);
+    Team* AllocTeamOnTable(GameContext* gctx, std::string code);
     void DeallocTeamOnTable(int id);
     //우리 팀 할당/해제
-    void AllocPTeamOnTable(std::string name, int id);
+    PawnTeam* AllocPTeamOnTable(GameContext* gctx, std::string code);
     void DeallocPTeamOnTable(int id);
 
     //맵 관련
     //생성
     void SpawnTeamOnMap(Map* map, Team* team, int id);
     void SpawnTeamOnMap(Map* map, Team* team, int x, int y);
+    void SpawnTeamOnMap(Map* map, Team* team, Vector2 xy);
 
     //팀에 엔티티 넣고 빼는 함수
     void PutEntInTeam(Team* team, Entity* ent); //팀에 엔티티 삽입
@@ -88,9 +98,17 @@ class TeamManager {
     //업데이트 여부
     bool mIsTeamUpdate = false;
 
+    //팀 데이터베이스
+    json mNpcTeamDb;
+    json mPawnTeamDb;
+
     //데이터 테이블
     Team* mTeamTable[static_cast<int>(TeamSetting::MaxTeam)]; //비 플레이어 팀 정보를 저장하는 컨테이너
     PawnTeam* mPawnTeamTable[static_cast<int>(TeamSetting::MaxPawnTeam)]; //플레이어 팀 정보를 저장하는 컨테이너
+
+    //id 테이블
+    std::vector<int> mNpcTeamIdTable;
+    std::vector<int> mPawnTeamIdTable;
 
     //임시 텍스처   
     SDL_Texture* mTempTex{nullptr};
@@ -106,7 +124,7 @@ enum class SkillCode;
 class Npc;
 
 enum class EntitySetting {
-    MaxEnt = 64, MaxPawn = 16
+    MaxEnt = 128, MaxPawn = 64,
 };
 
 class EntityManager {
@@ -117,10 +135,6 @@ class EntityManager {
     void KillEntityOnMap(GameContext& gc, Map* map, Entity* ent);
 
     //엔티티 아이디 관리
-    int GetValidPawnId();
-    int GetValidNpcId();
-    void ReturnId(Entity* npc, int id);
-    void ReturnId(Pawn* pawn, int id);
 
     //엔티티 할당 함수
     Npc* AllocNpcOnTable(GameContext* gctx, std::string code, int xMapPos, int yMapPos);
@@ -201,6 +215,7 @@ class Entity : public GameObject {
     Demeanor mDemeanor {Demeanor::Neutral}; //태도 (적대적, 중립..)
 
     int mId;
+    int mTeamId {-1}; //소속된 팀 아이디. -1이라면 소속 팀이 없는것이다.
     bool mIsPawn {false};
 
     //맵 관련 

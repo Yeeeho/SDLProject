@@ -19,9 +19,9 @@ GameContext::GameContext()
     mSpsm = new SpriteSheetManager();
     mAnim = new AnimationManager(mSpsm);
     mRenderM = new RenderManager();
-    mScm = new ScenarioManager();
+    mScm = new ScenarioManager(this);
     mTurnm = new TurnManager(this);
-    mMapm = new MapManager();
+    mMapm = new MapManager(this);
     mObjm = new ObjectManager(this);
     mUim = new UIManager(*this);
     mSkm = new SkillManager(*this);

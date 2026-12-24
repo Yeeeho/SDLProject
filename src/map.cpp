@@ -48,8 +48,9 @@ void Grid::RenderTiles()
     }
 }
 
-Map::Map(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType maptype)
+Map::Map(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType maptype)
 {
+    mGctx = gctx;
     mGridType = GridType::Map;
     mMapType = maptype;
     mTileLen = tileLen;
@@ -482,10 +483,10 @@ int MapHelper::GetAdjacentTID(Map *map, Direction dir, int initTID)
     }
 }
 
-MapManager::MapManager()
+MapManager::MapManager(GameContext* gctx)
 {
     //오버맵에 도시 생성
-    mOverMap = new Overmap(0, 0, System::sWindowWidth/2 - 6 * 50 , 100, 6 ,6, 100, MapType::OverMap); //월드 맵 객체 생성
+    mOverMap = new Overmap(gctx, 0, 0, System::sWindowWidth/2 - 6 * 50 , 100, 6 ,6, 100, MapType::OverMap); //월드 맵 객체 생성
     mOverMap->GenerateMapTiles();
     
     int cityIdx = mOverMap->mXTiles * mOverMap->mYTiles * 0.5 - mOverMap->mXTiles * 0.5;
@@ -493,16 +494,32 @@ MapManager::MapManager()
 
     SDL_Color tc = {0xE0, 0xE0, 0xE0, 0xFF};
 
-    mSubMap = new Submap(0, 0, System::sWindowWidth*0.5 - 6*40, 100, 16, 16, 80, MapType::SubMap); //서브맵 객체 생성
+    mSubMap = new Submap(gctx, 0, 0, System::sWindowWidth*0.5 - 6*40, 100, 16, 16, 80, MapType::SubMap); //서브맵 객체 생성
     mSubMap->GenerateMapTiles();
 
-    mCityMap = new Map(0, 0, System::sWindowWidth*0.5 - 6*40, 100, 32, 32, 80, MapType::CityMap);
+    mCityMap = new Map(gctx, 0, 0, System::sWindowWidth*0.5 - 6*40, 100, 32, 32, 80, MapType::CityMap);
     mCityMap->GenerateCityTiles();
 }
 
-Submap::Submap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType mt) :
-Map (x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
+Submap::Submap(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType mt) :
+Map (gctx, x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
 {
+    GenerateMapTiles();
+    SetDefaultMapEvs(gctx);
+}
+
+void Submap::SetDefaultMapEvs(GameContext* gctx)
+{
+    //TODO: 이동함수를 이벤트객체에 전달해주기
+    for (int i = 0; i < mXTiles; i++) {
+        if (!mMapTileMap[Vector2 {i, 0}]) 
+        mMapTileMap[Vector2 {i, 0}]->mMapEv = new MapEvent(gctx);
+        mMapTileMap[Vector2 {i, mYTiles-1}]->mMapEv = new MapEvent(gctx);
+    }
+    for (int i = 0; i < mYTiles; i++) {
+        mMapTileMap[Vector2 {0, i}]->mMapEv = new MapEvent(gctx);
+        mMapTileMap[Vector2 {mXTiles-1, i}]->mMapEv = new MapEvent(gctx);
+    }
 }
 
 void Submap::Update()
@@ -557,8 +574,8 @@ bool Submap::HandleGameEvent(GameEventContext* gectx)
     return false;
 }
 
-Overmap::Overmap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType mt) :
-Map (x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
+Overmap::Overmap(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType mt) :
+Map (gctx, x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
 {
 }
 

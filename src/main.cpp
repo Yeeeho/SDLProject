@@ -27,33 +27,32 @@ int main() {
 
     Timer timer;
 
-    GameContext gc;
+    GameContext* gc = new GameContext();
 
     //로딩
     sys.LoadConfig();
     sys.LoadGameConfig();
-    sys.LoadData(*gc.mObjm); //json 데이터베이스 로드
-    sys.LoadObjects(gc); //게임에서 사용할 객체 로드
-    sys.LoadUIs(*gc.mUim, *gc.mObjm); //ui객체 로드
+    sys.LoadData(*gc->mObjm); //json 데이터베이스 로드
+    sys.LoadObjects(*gc); //게임에서 사용할 객체 로드
+    sys.LoadUIs(*gc->mUim, *gc->mObjm); //ui객체 로드
 
     //초기 게임 상태를 현재 상태에 저장한다.
-    gc.mGsm->mCurrentState = gc.mGsm->mIs;
-    gc.mGsm->mCurrentState->Enter(gc);
+    gc->mGsm->mCurrentState = gc->mGsm->mIs;
+    gc->mGsm->mCurrentState->Enter(*gc);
 
     //메인 루프
     while (quit == false) {
-        quit = sys.HandleEvents(e, gc);
+        quit = sys.HandleEvents(e, *gc);
 
-        gc.mGsm->mCurrentState->Update(gc);
+        gc->mGsm->mCurrentState->Update(*gc);
 
         //게임 상태를 바꾼다.
-        if (gc.mGsm->mIsStateChange) {
-            gc.mGsm->SetCurrentState(gc);
+        if (gc->mGsm->mIsStateChange) {
+            gc->mGsm->SetCurrentState(*gc);
         }
 
-        gc.mGsm->mCurrentState->Render(gc);
-
-        gc.mRenderM->AdjustFps(timer);
+        gc->mGsm->mCurrentState->Render(*gc);
+        gc->mRenderM->AdjustFps(timer);
     }
 
     sys.Close();

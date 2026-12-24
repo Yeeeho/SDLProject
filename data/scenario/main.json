@@ -4,6 +4,18 @@
     "items" : [
         {
             "type" : "static_spawn",
+            "where" : "overmap",
+            "items" : [
+                {
+                    "type" : "team",
+                    "is_pawn_team" : true,
+                    "code" : "default_team",
+                    "xy" : [0, 0]
+                }
+            ]
+        },
+        {
+            "type" : "static_spawn",
             "where" : "submap",
             "items" : [
                 {

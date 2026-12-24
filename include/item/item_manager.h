@@ -14,16 +14,16 @@ class Entity;
 class ItemManager {
     public:
     ItemManager(GameContext* gc);
-
+    
     Item* MakeItem(ObjectManager& objm, std::string code, ItemType);
     Equipment* MakeEq(ObjectManager& objm, std::string code, EqType);
-
+    
     void LoadSpriteSheets();
     void LoadItemData();
 
-    int GetValidId();
-    void ReturnId(int id);
-
+    inline const static int kMaxItemId {2048};
+    int mIdTable[kMaxItemId];
+    
     //스택 관리
     void StackItemOnMap(Map* map, int tileId, Item* item);
     Item* PopSpecificItem(Map* map, int tileId, int itemId);
@@ -59,26 +59,26 @@ class ItemManager {
     Texture* mWeaponSs {nullptr};
     Texture* mGearSs {nullptr};
 
-    //아이템 아이디 관리
-    inline const static int kMaxItemId {2048};
-    int mIdTable[kMaxItemId];
-
+    
     //아이템 json 데이터객체들
     json mItemCodeTable;
-
+    
     json mWeaponDb;
     json mUWeaponDb;
     json mWeaponSsMap;
-
+    
     json mGearDb;
     json mUGearDb;
     json mGearSsMap;
-
+    
     json mUseItDb;
     json mConsumItDb;
     json mConsumItSsMap;
-
+    
     json mSpecItDb;
+
+    private:
+    //아이템 아이디 관리
 };
 
 class ItemHelper {

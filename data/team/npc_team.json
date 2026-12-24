@@ -1,0 +1,14 @@
+{
+    "type" : "npc_team",
+    "items" : {
+        "error_team" : {
+            "name" : "error",
+            "img_path" : "images/team/error_team.png"
+        },
+        "test" : {
+            "name" : "test",
+            "img_path" : "images/team/enemy_team_red.png"
+        }
+
+    }
+}

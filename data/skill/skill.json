@@ -18,6 +18,15 @@
             }
         },
 
+        "submap_to_overmap_tp" : {
+            "//" : "서브맵-오버맵 이동",
+            "name" : "submap_to_overmap_tp",
+            "type" : "map_to_map_tp",
+            "img_path" : "images/icons/skill/move.png",
+            "target" : "multiple",
+            "xy" : [0, 0]
+        },
+        
         "teleport_system" : {
             "//" : "시스템용 텔레포트.",
             "name" : "teleport_system",

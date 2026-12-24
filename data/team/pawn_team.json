@@ -1,0 +1,9 @@
+{
+    "type" : "pawn_team",
+    "items" : {
+        "default_team" : {
+            "name" : "babo",
+            "img_path" : "images/team/team.png"
+        }
+    }
+}

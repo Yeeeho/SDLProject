@@ -9,6 +9,7 @@
 
 //전방 선언
 struct GameContext;
+class GameEvent; class MapEvent;
 class Item; struct ItemStack;
 class GameStateManager;
 class UIManager;
@@ -57,12 +58,14 @@ enum class MapType {
 struct GameEventContext;
 class Map : public Grid {
     public:
-    Map(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
+    Map(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
     void GenerateMapTiles();
     void GenerateCityTiles();
     
     void Destroy();
     
+    GameContext* mGctx {nullptr};
+
     //이벤트 핸들링
     void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);
     bool mCanHandleEvent {true};
@@ -99,8 +102,9 @@ class Map : public Grid {
 class Condition;
 class Submap : public Map {
     public:
-    Submap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
+    Submap(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
 
+    void SetDefaultMapEvs(GameContext* gctx);
     void Update();
 
     void UpdateCond();
@@ -116,7 +120,7 @@ class Submap : public Map {
 
 class Overmap : public Map {
     public:
-    Overmap(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
+    Overmap(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
 
     bool HandleGameEvent(GameEventContext* gectx);
 };
@@ -142,12 +146,14 @@ class MapTile {
     bool mIsEntOn : 1; //엔티티가 있는가?
     bool mIsReserved : 1; //적 npc의 이동 목적지 등으로 선점되었는가?
 
+    MapEvent* mMapEv {nullptr};
+
     Texture* mTileTex{nullptr}; //타일 텍스처, 항상 렌더링됨.
 };
 
 class MapManager {
     public:
-    MapManager();
+    MapManager(GameContext* gctx);
 
     //오버맵에서 사용할 월드맵 객체다.
     Overmap* mOverMap {nullptr};

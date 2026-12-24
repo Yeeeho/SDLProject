@@ -6,7 +6,7 @@
 #include "item/item.h"
 #include "item/item_manager.h"
 #include "skill/skill.h"
-#include "skill/skill_enum.h"
+// #include "skill/skill_enum.h"
 #include "ui.h"
 #include "text.h"
 #include "city.h"
@@ -19,6 +19,9 @@ ObjectManager::ObjectManager(GameContext* gc)
     mGc = gc;
     mJsm = new JsonManager();
     mItm = new ItemManager(gc);
+    mEntm = new EntityManager(gc); 
+    mTeamm = new TeamManager(); 
+    mCity = new City(5, 5); 
 }
 
 void ObjectManager::DestroyObjects()
@@ -64,4 +67,40 @@ void ObjectManager::UpdateSkCtx()
 void ObjectManager::QueueSkillCtx(SkillContext *skctx)
 {
     mSkCtxUpdateQueue.push(skctx);
+}
+
+int ObjectHelper::GetValidIdFrom(std::vector<int>& idTable, int maxObjectNum)
+{
+    for (int i = 0; i < maxObjectNum; i++) {
+        if (idTable[i] == -1) continue;
+        int ret = idTable[i];
+        idTable[i] = -1;
+        return ret;
+    }
+
+    SDL_Log("[WARNING] ran out of pawn index!");
+    return -2;
+}
+
+void ObjectHelper::ReturnIdTo(std::vector<int>& idTable, int id)
+{
+    idTable[id] += id + 1;
+}
+
+int ObjectHelper::GetValidIdFrom(int *idTable, int maxObjectNum)
+{
+    for (int i = 0; i < maxObjectNum; i++) {
+        if (idTable[i] == 0) continue;
+        int ret = idTable[i];
+        idTable[i] = 0;
+        return ret;
+    }
+
+    SDL_Log("ran out of item index!");
+    return -1;
+}
+
+void ObjectHelper::ReturnIdTo(int *idTable, int id)
+{
+    idTable[id] += id;
 }

@@ -48,14 +48,23 @@ PawnTeam::PawnTeam(std::string path, int id)
 
 TeamManager::TeamManager()
 {
+    JsonHelper::LoadJsonFile(mNpcTeamDb, "data/team/npc_team.json");
+    JsonHelper::LoadJsonFile(mPawnTeamDb, "data/team/pawn_team.json");
+
+    mNpcTeamIdTable.reserve((size_t)TeamSetting::MaxTeam);
     for (int i = 0; i <(int)TeamSetting::MaxTeam;  i++) {
-        mTeamTable[i] = new Team("images/entity/team/null_team.png", i);
+        mTeamTable[i] = new Team("images/team/null_team.png", i);
         mTeamTable[i]->mName = "null_team";
+
+        mNpcTeamIdTable.push_back(i);
     }
 
+    mPawnTeamIdTable.reserve((size_t)TeamSetting::MaxPawnTeam);
     for (int i = 0; i <(int)TeamSetting::MaxPawnTeam; i++) {
-        mPawnTeamTable[i] = new PawnTeam("images/entity/team/null_team.png", i);
+        mPawnTeamTable[i] = new PawnTeam("images/team/null_team.png", i);
         mPawnTeamTable[i]->mName = "null_pawn_team";
+    
+        mPawnTeamIdTable.push_back(i);
     }
 
     TextureManager tm;
@@ -65,27 +74,63 @@ TeamManager::TeamManager()
 }
 
 //아직 로직 더 필요함.
-void TeamManager::AllocTeamOnTable(std::string name, std::string path, int id)
+Team* TeamManager::AllocTeamOnTable(GameContext* gctx, std::string code)
 {
+    int id = ObjectHelper::GetValidIdFrom(mNpcTeamIdTable, (int)TeamSetting::MaxTeam);
+
+    const json& pteamDatas = mPawnTeamDb["items"];
+    const json& teamDatas = mNpcTeamDb["items"];
+
+    json teamdata;
+    if (teamDatas.contains(code)) teamdata = teamDatas[code];
+    else teamdata = teamDatas["error_team"];
+
     Team* team = mTeamTable[id];
+    team->mId = id;
+    team->mCode = code;
+    team->mName = JsonHelper::GetString(teamdata, "name");
 
-    team->mName = name;
+    team->mTeamTex->LoadFromFile(JsonHelper::GetString(teamdata, "img_path"));
 
-    team->mTeamTex->LoadFromFile(path);
+    SDL_Log("[INFO] npc team allocated: code: %s, id: %d", code.c_str(), id);
+
+    return team;
 }
 
 void TeamManager::DeallocTeamOnTable(int id)
 {
+    ObjectHelper::ReturnIdTo(mNpcTeamIdTable, id);
     mTeamTable[id]->mName = "null_team";
 }
 
-void TeamManager::AllocPTeamOnTable(std::string name, int id)
+PawnTeam* TeamManager::AllocPTeamOnTable(GameContext* gctx, std::string code)
 {
-    mPawnTeamTable[id]->mName = name;
+    int id = ObjectHelper::GetValidIdFrom(mPawnTeamIdTable, (int)TeamSetting::MaxPawnTeam);
+
+    const json& pteamDatas = mPawnTeamDb["items"];
+    const json& teamDatas = mNpcTeamDb["items"];
+
+    json pteamdata;
+    if (pteamDatas.contains(code)) {
+        pteamdata = pteamDatas[code];
+    }
+    else pteamdata = pteamDatas["error_team"];
+
+    PawnTeam* pteam = mPawnTeamTable[id];
+    pteam->mId = id;
+    pteam->mCode = code;
+    pteam->mName = JsonHelper::GetString(pteamdata, "name");
+
+    pteam->mTeamTex->LoadFromFile(JsonHelper::GetString(pteamdata, "img_path"));
+
+    SDL_Log("[INFO] pawn team allocated: code: %s, id: %d", code.c_str(), id);
+
+    return pteam;
 }
 
 void TeamManager::DeallocPTeamOnTable(int id)
 {
+    ObjectHelper::ReturnIdTo(mPawnTeamIdTable, id);
     mPawnTeamTable[id]->mName = "null_pawn_team";
 }
 
@@ -147,7 +192,15 @@ void TeamManager::SpawnTeamOnMap(Map *map, Team *team, int x, int y)
 
     //타일에 데이터 로드
     //타일 객체 구함
-    MapTile* tile = map->mMapTiles[id];
+}
+
+void TeamManager::SpawnTeamOnMap(Map *map, Team *team, Vector2 xy)
+{
+    team->isOnMap = true;
+    team->mXy = xy;
+    team->mTileId = MapHelper::WhatTileOnPoint(xy.x, xy.y, map);
+
+
 }
 
 void TeamManager::PutEntInTeam(Team* team, Entity* ent)
@@ -187,10 +240,12 @@ void TeamManager::OutEntInTeam(Team *team, int id)
 
 EntityManager::EntityManager(GameContext* gc)
 {
+    mPawnIdTable.reserve((size_t) EntitySetting::MaxPawn);
     for (int i = 0; i < (int)EntitySetting::MaxPawn; i++) {
         mPawnIdTable.push_back(i);
     }
 
+    mNpcIdTable.reserve((size_t)EntitySetting::MaxEnt);
     for (int i = 0; i < (int)EntitySetting::MaxEnt; i++) {
         mNpcIdTable.push_back(i);
     }
@@ -210,7 +265,9 @@ EntityManager::EntityManager(GameContext* gc)
 
 Npc* EntityManager::AllocNpcOnTable(GameContext* gctx, std::string code, int subMapX, int subMapY)
 {
-    int id = GetValidNpcId();
+    //old
+    // int id = GetValidNpcId();
+    int id = ObjectHelper::GetValidIdFrom(mNpcIdTable, (int) EntitySetting::MaxEnt);
 
     const json& entItems = gctx->mObjm->mJsm->mEntDb["items"]; //데이터베이스 가져오기
 
@@ -231,6 +288,7 @@ Npc* EntityManager::AllocNpcOnTable(GameContext* gctx, std::string code, int sub
 
     Npc* ent = mEntTable[id];
 
+    ent->mId = id;
     ent->mMapX = subMapX;
     ent->mMapY = subMapY;
 
@@ -273,7 +331,8 @@ void EntityManager::AllocNpcOnTable(GameContext *gctx, Grid* grid, int tileId, s
 
 Pawn* EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnType pType)
 {
-    int id = GetValidPawnId();
+    // int id = GetValidPawnId();
+    int id = ObjectHelper::GetValidIdFrom(mPawnIdTable, (int)EntitySetting::MaxPawn);
 
     const json& pawnItems = gctx->mObjm->mJsm->mPawnDb["items"];
 
@@ -318,7 +377,8 @@ Pawn* EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnT
 
 void EntityManager::DeallocEntityOnTable(GameContext* gctx, int id)
 {
-    ReturnId(mEntTable[id], id);
+    // ReturnId(mEntTable[id], id);
+    ObjectHelper::ReturnIdTo(mNpcIdTable, id);
 
     AllocNpcOnTable(gctx, "null_entity", -1, -1);
     SDL_Log("deallocated entity, ID: %d", id);
@@ -326,7 +386,8 @@ void EntityManager::DeallocEntityOnTable(GameContext* gctx, int id)
 
 void EntityManager::DeallocPawnOnTable(GameContext* gctx, int id)
 {
-    ReturnId(mPawnTable[id], id);
+    // ReturnId(mPawnTable[id], id);
+    ObjectHelper::ReturnIdTo(mPawnIdTable, id);
 
     AllocPawnOnTable(gctx, "null_pawn", PawnType::Null);
     SDL_Log("deallocated pawn, ID: %d", id);
@@ -349,42 +410,6 @@ void EntityManager::KillEntityOnMap(GameContext& gc, Map* map, Entity* ent)
     if (map->mNpcs.empty() && map->mMapType == MapType::SubMap) {
         gc.mEvm->DispatchEvent(new GameEventContext {EventTarget::Submap, EventDetail::EnemiesDead});
     } 
-}
-
-int EntityManager::GetValidPawnId()
-{
-    for (int i = 0; i < (int)EntitySetting::MaxPawn; i++) {
-        if (mPawnIdTable[i] == -1) continue;
-        int ret = mPawnIdTable[i];
-        mPawnIdTable[i] = -1;
-        return ret;
-    }
-
-    SDL_Log("[WARNING] ran out of pawn index!");
-    return -2;
-}
-
-int EntityManager::GetValidNpcId()
-{
-    for (int i = 0; i < (int)EntitySetting::MaxPawn; i++) {
-        if (mNpcIdTable[i] == -1) continue;
-        int ret = mNpcIdTable[i];
-        mNpcIdTable[i] = -1;
-        return ret;
-    }
-
-    SDL_Log("[WARNING] ran out of npc index!");
-    return -2;
-}
-
-void EntityManager::ReturnId(Entity *npc, int id)
-{
-    mNpcIdTable[id] += id + 1;
-}
-
-void EntityManager::ReturnId(Pawn *pawn, int id)
-{
-    mPawnIdTable[id] += id + 1;
 }
 
 void EntityManager::SpawnEntityOnMap(ObjectManager &objm, Map *map, Entity *ent)

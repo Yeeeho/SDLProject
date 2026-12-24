@@ -3,6 +3,7 @@
 #include "system/system.h"
 #include "game_context.h"
 #include "game_state.h"
+#include "game_event.h"
 #include "system/game_json.h"
 #include "object_manager.h"
 #include "item/item_manager.h"
@@ -14,6 +15,7 @@
 #include "texture.h"
 #include "ui.h"
 #include "entity.h"
+#include "skill/skill.h"
 
 using json = nlohmann::json;
 
@@ -37,7 +39,53 @@ void Scenario::Update(GameContext& gc)
 {
 }
 
-void Scenario::SpawnEntity(GameContext *gctx, Map* map, json entdata)
+void Scenario::StaticSpawn(GameContext *gctx, Map *map, json &items)
+{
+    for (json& item : items) {
+        if (JsonHelper::GetString(item, "type") == "single_ent") {
+            SDL_Log("scenario: spawning single entity");
+            SpawnEntity(gctx, map, item);
+        }
+        else if (JsonHelper::GetString(item, "type") == "single_item") {
+            //시나리오 데이터에서 코드, 아이템타입, 타일 아이디를 구한다.
+            SpawnItem(gctx, map, item);
+        }
+
+        else if (JsonHelper::GetString(item, "type") == "team") {
+            SpawnTeam(gctx, static_cast<Overmap*>(map), item);
+        }
+    }
+}
+
+void Scenario::SpawnTeam(GameContext *gctx, Overmap *map, json &teamdata)
+{
+    TeamManager* teamm = gctx->mObjm->mTeamm;
+    bool isPawnTeam = JsonHelper::GetBool(teamdata, "is_pawn_team");
+    std::string code = JsonHelper::GetString(teamdata, "code");
+
+    //xy좌표를 데이터에서 찾는다.
+    int x {-1}; int y {-1};
+    if (teamdata.contains("xy")) {
+        json xy = teamdata["xy"];
+        x = xy[0].get<int>();
+        y = xy[1].get<int>();
+    }
+    else {
+        SDL_Log("[ERROR] scenario spawn team: cannot find xy pos in data");
+    }
+
+
+    if (isPawnTeam) {
+        PawnTeam* pteam = teamm->AllocPTeamOnTable(gctx, code);
+        teamm->SpawnTeamOnMap(map, pteam, pteam->mId);
+    }
+    else {
+        Team* team = teamm->AllocTeamOnTable(gctx, code);
+        teamm->SpawnTeamOnMap(map, team, team->mId);
+    }
+}
+
+void Scenario::SpawnEntity(GameContext *gctx, Map *map, json entdata)
 {
     std::string code = JsonHelper::GetString(entdata, "code");
     std::string demeanor = JsonHelper::GetString(entdata, "demeanor");
@@ -67,7 +115,6 @@ void Scenario::SpawnItem(GameContext *gctx, Map *map, json itemdata)
     std::string itype = JsonHelper::GetString(itemdata, "item_type");
     ItemType itemType = ih.GetItemType(itype);
     int tileId = JsonHelper::GetInt(itemdata, "tile_id");
-    int count = JsonHelper::GetInt(itemdata, "count");
     
     Item* it {nullptr};
     if (itemType == ItemType::Equipment) {
@@ -120,20 +167,13 @@ void Scenario::UpdateScenario(GameContext& gc)
         Map* map {nullptr};
         
         std::string where = JsonHelper::GetString(section, "where");
+
         //어떤 맵에 스폰할지 결정한다.
         map = snh.GetMap(gc, where);
-
         json items = section["items"];
-        for (json item : items) {
-            if (JsonHelper::GetString(item, "type") == "single_ent") {
-                SDL_Log("scenario: spawning single entity");
-                SpawnEntity(&gc, map, item);
-            }
-            else if (JsonHelper::GetString(item, "type") == "single_item") {
-                //시나리오 데이터에서 코드, 아이템타입, 타일 아이디를 구한다.
-                SpawnItem(&gc, map, item);
-            }
-        }
+        StaticSpawn(&gc, map, items);
+
+        //시나리오 업데이트
         mScProgress += 1; //시나리오를 자동으로 진행시키고,
         return; //업데이트 플래그가 참인 상태로 리턴하여 즉시 다음 섹션으로 이동한다.
     }
@@ -307,9 +347,10 @@ void DefScenario::Update(GameContext& gc)
 {
 }
 
-ScenarioManager::ScenarioManager()
+ScenarioManager::ScenarioManager(GameContext* gctx)
 {
     mCurrentSc = new DefScenario();
+    mGctx = gctx;
 }
 
 void ScenarioManager::SetCurrentScenario(Scenario *sc, GameContext& gc)
@@ -326,7 +367,6 @@ void ScenarioManager::DestroyCurrentScenario()
 
 void ScenarioManager::PublishCondition(Condition* cond, Submap *submap)
 {
-    submap->mConds.push_back(cond);
 }
 
 void ScenarioManager::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mouseY)

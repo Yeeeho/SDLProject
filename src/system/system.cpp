@@ -153,11 +153,6 @@ bool System::LoadObjects(GameContext& gc) //메인 루프 전에 한번만 호�
 {
     bool success = true;
 
-    gc.mObjm->mEntm = new EntityManager(&gc); //엔티니 매니저 생성 
-    gc.mObjm->mTeamm = new TeamManager(); //팀 매니저 생성
-
-    gc.mObjm->mCity = new City(5, 5); //도시 객체 생성
-
     return success;
 }
 

@@ -14,7 +14,7 @@ int Item::GetValue()
 
 Equipment::Equipment(const ObjectManager& objm, std::string code, EqType et)
 {
-    mId = objm.mItm->GetValidId();
+    mId = ObjectHelper::GetValidIdFrom(objm.mItm->mIdTable, objm.mItm->kMaxItemId);
     mType = ItemType::Equipment;
     mEqType = et;
 
@@ -48,7 +48,7 @@ Equipment::Equipment(const ObjectManager& objm, std::string code, EqType et)
 
 void Equipment::Destroy(const ObjectManager &objm)
 {
-    objm.mItm->ReturnId(mId);
+    ObjectHelper::ReturnIdTo(objm.mItm->mIdTable, mId);
 }
 
 int Equipment::GetValue()
@@ -60,7 +60,7 @@ int Equipment::GetValue()
 Consumable::Consumable(const ObjectManager &objm, std::string code)
 {
     ItemHelper ih;
-    mId = objm.mItm->GetValidId(); //아이디 테이블을 조회해서 유효한 아이디를 가져온다.
+    mId = ObjectHelper::GetValidIdFrom(objm.mItm->mIdTable, objm.mItm->kMaxItemId);
     mType = ItemType::Consumable;
     
     json consumTb = objm.mItm->mConsumItDb["items"];
@@ -80,7 +80,7 @@ Consumable::Consumable(const ObjectManager &objm, std::string code)
 
 void Consumable::Destroy(const ObjectManager &objm)
 {
-    objm.mItm->ReturnId(mId);
+    ObjectHelper::ReturnIdTo(objm.mItm->mIdTable, mId);
 }
 
 int Consumable::GetValue() 

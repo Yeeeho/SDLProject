@@ -30,7 +30,7 @@ void MoveManager::MoveEntity(Map* map, Entity* ent) {
 
 void MoveManager::MoveEntityTo(Map *map, Entity *ent, Vector2 xy)
 {
-    MoveEntityTo(map, ent, ent->mTileId, map->mMapTileMap[xy]->mId);
+MoveEntityTo(map, ent, ent->mTileId, map->mMapTileMap[xy]->mId);
 }
 
 //개간단한 함수다.

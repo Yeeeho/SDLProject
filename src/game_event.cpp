@@ -48,7 +48,11 @@ GameEvent::GameEvent(GameContext *gctx)
 
 MapEvent::MapEvent(GameContext *gctx) : GameEvent(gctx)
 {
+}
 
+MapEvent::MapEvent(GameContext *gctx, SkillContext *skctx) : GameEvent(gctx)
+{
+    mSkCtx = skctx;
 }
 
 void MapEvent::SetSkillCtx(SkillContext *skctx)

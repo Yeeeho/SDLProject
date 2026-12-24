@@ -50,3 +50,11 @@ class ObjectManager {
     City* mCity {nullptr};
 
 };
+
+namespace ObjectHelper {
+    int GetValidIdFrom(std::vector<int>& idTable, int maxObjectNum);
+    void ReturnIdTo(std::vector<int>& idTable, int id);
+
+    int GetValidIdFrom(int* idTable, int maxObjectNum);
+    void ReturnIdTo(int* idTable, int id);
+};
