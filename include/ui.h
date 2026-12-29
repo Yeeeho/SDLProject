@@ -151,7 +151,7 @@ class ToolTip : public UI {
     void SetRefInfo(int x, int y, int w, int h); //참조 좌표 설정
 
     //업데이트
-    void CheckUpdate(); //업데이트 로직에서 업데이트 유무를 검사함
+    bool CheckUpdate(); //업데이트 로직에서 업데이트 유무를 검사함
     //렌더링 메서드
     void RenderThings(float x, float y);
     void StoreTexture() override;

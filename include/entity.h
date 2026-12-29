@@ -136,10 +136,15 @@ class EntityManager {
 
     //엔티티 아이디 관리
 
-    //엔티티 할당 함수
+    //엔티티 할당 관리
+    //npc
+    Npc* AllocNpcOnTable(GameContext* gctx, std::string code, int entId, int xMapPos, int yMapPos);
     Npc* AllocNpcOnTable(GameContext* gctx, std::string code, int xMapPos, int yMapPos);
     void AllocNpcOnTable(GameContext* gctx, Grid* grid, int tileId, std::string code);
+    //pawn
     Pawn* AllocPawnOnTable(GameContext* gctx, std::string code, PawnType pType);
+    Pawn* AllocPawnOnTable(GameContext* gctx, std::string code, int pawnId, PawnType pType);
+    
     //엔티티 할당 해제 함수
     void DeallocEntityOnTable(GameContext* gctx, int id);
     void DeallocPawnOnTable(GameContext* gctx, int id);
@@ -270,7 +275,10 @@ class Npc : public Entity {
     public:
     Npc(std::string name, int id);
 
+    //스킬 관련
     void ClearSkCtxQueue();
+
+    void LoadFromData(GameContext* gctx, json& npcData);
 
     std::queue<SkillContext*> mSkillCtxQueue;
 
@@ -281,6 +289,8 @@ class Pawn : public Entity {
     public:
     Pawn(const ObjectManager& objm, std::string name, PawnType pType, int id);
 
+    void LoadFromData(GameContext* gctx, json& pawnData);
+
     PawnType mType;
 
     std::map<int, Item*> mInventory; //int: item id
@@ -288,8 +298,9 @@ class Pawn : public Entity {
     std::vector<std::string> mQuickSkills;
 };
 
-//스탯 관련 연산을 보조해주는 헬퍼 클래스에용
+//스탯 관련 연산을 보조
 namespace StatHelper {
+    void InitMaxStat(Entity* ent);
     int GetMaxHp(Entity* ent); //최대체력을 계산한다.
     int GetMaxSp(Entity* ent); //최대 sp를 계산한다.
     int GetMaxAp(Entity* ent); //최대 ap를 계산한다.

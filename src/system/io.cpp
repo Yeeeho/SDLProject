@@ -179,7 +179,7 @@ void CharacterIO::LoadPawn(GameContext *gc, string name)
 
     for (json pdata : save["items"]) {
         gc->mObjm->mEntm->AllocPawnOnTable(
-            gc, pdata["code"].get<string>(), pdata["type"].get<PawnType>()
+            gc, pdata["code"].get<string>(), pdata["id"].get<int>(), pdata["type"].get<PawnType>()
         );
 
         Pawn* p = gc->mObjm->mEntm->mPawnTable[pdata["id"].get<int>()];
@@ -236,8 +236,8 @@ void CharacterIO::LoadNpc(GameContext *gc, string name)
 
     for (json entdata : save["items"]) {
         gc->mObjm->mEntm->AllocNpcOnTable(
-            gc, entdata["code"].get<string>(), entdata["map_x"].get<int>(),
-            entdata["map_y"].get<int>()
+            gc, entdata["code"].get<string>(), entdata["id"].get<int>(), 
+            entdata["map_x"].get<int>(), entdata["map_y"].get<int>()
         );
 
         Entity* ent = gc->mObjm->mEntm->mEntTable[entdata["id"].get<int>()];

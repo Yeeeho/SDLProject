@@ -439,7 +439,7 @@ void UIManager::LoadMapToolTip(Map *map, int tileId)
 
 void UIManager::UpdateGridToolTip(Grid* grid)
 {
-    mToolTip->CheckUpdate();
+    bool isTtUpdate = mToolTip->CheckUpdate();
 
     // 툴팁 내부 텍스트, 툴팁이 업데이트 되었을때 로드
     if (mToolTip->mIsRenderUpdate) {
@@ -576,25 +576,27 @@ void ToolTip::SetRefInfo(int x, int y, int w, int h)
     mRefW = w; mRefH = h;
 }
 
-void ToolTip::CheckUpdate()
+bool ToolTip::CheckUpdate()
 {
     //이미 업데이트 플래그가 참이면 검사하지 않는다.
     if (mIsRenderUpdate) {
-        return;
+        return false; 
     }
 
     //저장된 좌표 정보가 현재 참조 좌표 정보와 일치함
     if (mPrevX == mRefX && mPrevY == mRefY) {
-
+        return false;
     }
     //새로운 좌표로 이동했음
     else {
         mIsRenderUpdate = true;
+        
         mX = mRefX + mRefW * 0.5; //가운데쯤에 생성
         mY = mRefY + mRefH * 0.5;
         
         mPrevX = mRefX; mPrevY = mRefY; //좌표 정보 다시 캐싱
         mPrevW = mRefW; mPrevH = mRefH; 
+        return true;
     }
 }
 

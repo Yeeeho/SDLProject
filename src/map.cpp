@@ -487,7 +487,6 @@ MapManager::MapManager(GameContext* gctx)
 {
     //오버맵에 도시 생성
     mOverMap = new Overmap(gctx, 0, 0, System::sWindowWidth*0.5 - 6 * 40 , 100, 6 ,6, 80, MapType::OverMap); //월드 맵 객체 생성
-    mOverMap->GenerateMapTiles();
     
     int cityIdx = mOverMap->mXTiles * mOverMap->mYTiles * 0.5 - mOverMap->mXTiles * 0.5;
     mOverMap->mMapTiles[cityIdx]->ChangeTexture("images/map/city.png");
@@ -495,7 +494,6 @@ MapManager::MapManager(GameContext* gctx)
     SDL_Color tc = {0xE0, 0xE0, 0xE0, 0xFF};
 
     mSubMap = new Submap(gctx, 0, 0, System::sWindowWidth*0.5 - 6*40, 100, 16, 16, 80, MapType::SubMap); //서브맵 객체 생성
-    mSubMap->GenerateMapTiles();
 
     mCityMap = new Map(gctx, 0, 0, System::sWindowWidth*0.5 - 6*40, 100, 32, 32, 80, MapType::CityMap);
     mCityMap->GenerateCityTiles();
@@ -577,6 +575,7 @@ bool Submap::HandleGameEvent(GameEventContext* gectx)
 Overmap::Overmap(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType mt) :
 Map (gctx, x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
 {
+    GenerateMapTiles();
 }
 
 //WIP

@@ -263,12 +263,17 @@ EntityManager::EntityManager(GameContext* gc)
     mGc = gc;
 }
 
+//아이디를 자동으로 설정하고 할당하는 함수
 Npc* EntityManager::AllocNpcOnTable(GameContext* gctx, std::string code, int subMapX, int subMapY)
 {
-    //old
-    // int id = GetValidNpcId();
     int id = ObjectHelper::GetValidIdFrom(mNpcIdTable, (int) EntitySetting::MaxEnt);
+    
+    return AllocNpcOnTable(gctx, code, id, subMapX, subMapY);
+}
 
+//할당 함수 원형
+Npc *EntityManager::AllocNpcOnTable(GameContext *gctx, std::string code, int entId, int xMapPos, int yMapPos)
+{
     const json& entItems = gctx->mObjm->mJsm->mEntDb["items"]; //데이터베이스 가져오기
 
     namespace sh = StatHelper;
@@ -286,38 +291,21 @@ Npc* EntityManager::AllocNpcOnTable(GameContext* gctx, std::string code, int sub
         entData = entItems[code];
     }
 
-    Npc* ent = mEntTable[id];
+    Npc* ent = mEntTable[entId];
 
-    ent->mId = id;
-    ent->mMapX = subMapX;
-    ent->mMapY = subMapY;
-
-    //데이터 읽고 가져오기
-    ent->mName = entData["name"].get<std::string>();
+    ent->mId = entId;
+    ent->mMapX = xMapPos;
+    ent->mMapY = yMapPos;
     ent->mCode = code;
 
-    //스킬 가져오기
-    json entSkills = entData["skills"];
-    for (json skill : entSkills) {
-        std::string skillcode = skill.get<std::string>();
-        ent->LearnSkill(gctx, skillcode);
-    }
+    //데이터 읽고 가져오기
     
-    ent->mStr = entData["str"].get<int>();
-    ent->mEnd = entData["end"].get<int>();
-    ent->mDex = entData["dex"].get<int>();
-    ent->mAgi = entData["agi"].get<int>();
-    ent->mWil = entData["wil"].get<int>();
-    ent->mSpd = entData["spd"].get<int>();
-
-    //최대체력, 최대행동력은 스탯에 따라 결정
-    ent->mCurHp = sh::GetMaxHp(ent);
-    ent->mCurSp = sh::GetMaxSp(ent);
-    ent->mCurAp = sh::GetMaxAp(ent);
+    ent->LoadFromData(gctx, entData);
+    sh::InitMaxStat(ent);
 
     //선천적으로 방어력을 가진 경우 패시브 플래그에서 가져오는 걸루..
 
-    std::string message = "entity id: " + std::to_string(id) + " code: " + code + " is allocated";
+    std::string message = "entity id: " + std::to_string(entId) + " code: " + code + " is allocated";
     SDL_Log(message.c_str());
 
     return ent;
@@ -329,11 +317,17 @@ void EntityManager::AllocNpcOnTable(GameContext *gctx, Grid* grid, int tileId, s
     AllocNpcOnTable(gctx, code, xy.mX, xy.mY);
 }
 
-Pawn* EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnType pType)
+//자동 아이디 할당
+Pawn *EntityManager::AllocPawnOnTable(GameContext *gctx, std::string code, PawnType pType)
 {
-    // int id = GetValidPawnId();
     int id = ObjectHelper::GetValidIdFrom(mPawnIdTable, (int)EntitySetting::MaxPawn);
 
+    return AllocPawnOnTable(gctx, code, id, pType);
+}
+
+//할당 메서드 원형
+Pawn *EntityManager::AllocPawnOnTable(GameContext *gctx, std::string code, int pawnId, PawnType pType)
+{
     const json& pawnItems = gctx->mObjm->mJsm->mPawnDb["items"];
 
     namespace sh = StatHelper;
@@ -344,32 +338,23 @@ Pawn* EntityManager::AllocPawnOnTable(GameContext* gctx, std::string code, PawnT
     }
     json pawnData = pawnItems[code];
 
-    Pawn* pawn = mPawnTable[id];
-    pawn->mId = id;
+    Pawn* pawn = mPawnTable[pawnId];
 
-    pawn->mName = pawnData["name"].get<std::string>();
+    pawn->mId = pawnId;
     pawn->mCode = code;
+
     pawn->mType = pType;
-    pawn->mDemeanor = Demeanor::Friendly;
 
-    pawn->mHead.mCount = 1;
-    pawn->mTorso.mCount = 1;
-    pawn->mLower.mCount = 1;
-    pawn->mHand.mCount = 2;
-    pawn->mFoot.mCount = 2;
-
-    pawn->mCurHp = sh::GetMaxHp(pawn);
-    pawn->mCurSp = sh::GetMaxSp(pawn); 
-    pawn->mCurAp = sh::GetMaxAp(pawn); 
-
-    pawn->mIsPawn = true;
+    pawn->LoadFromData(gctx, pawnData);
+    sh::InitMaxStat(pawn);
 
     namespace eh = EntityHelper;
+    //debugging
     pawn->LearnSkill(gctx, "move");
     pawn->LearnSkill(gctx, "punch");
     pawn->LearnSkill(gctx, "pickup");
 
-    std::string message = "pawn id: " + std::to_string(id) + " name: " + code + " is allocated";
+    std::string message = "pawn id: " + std::to_string(pawnId) + " name: " + code + " is allocated";
     SDL_Log(message.c_str());
 
     return pawn;
@@ -794,12 +779,20 @@ Skill *Entity::GetRandomSkill(GameContext* gctx, std::string type)
     return targetSkills[randIdx];
 }
 
-//부하 생성자
+//pc 생성자
 Pawn::Pawn(const ObjectManager& objm, std::string name, PawnType pType, int id)
 {  
     mId = id;
     mName = name;
-    
+    mIsPawn = true;
+    mDemeanor = Demeanor::Friendly;
+
+    mHead.mCount = 1;
+    mTorso.mCount = 1;
+    mLower.mCount = 1;
+    mHand.mCount = 2;
+    mFoot.mCount = 2;
+
     //지금은 하드코딩 했는데 나중에는 인간 디폴트 데이터를 불러오게 할 수도 있다.
     mStr = 10;
     mEnd = 10;
@@ -820,6 +813,18 @@ Pawn::Pawn(const ObjectManager& objm, std::string name, PawnType pType, int id)
     mEqs.insert({EqType::Foot, nullptr});
     mEqs.insert({EqType::Weapon, nullptr});
     mEqs.insert({EqType::Weapon, nullptr});
+}
+
+void Pawn::LoadFromData(GameContext *gctx, json &pawnData)
+{
+    mName = pawnData["name"].get<std::string>();
+}
+
+void StatHelper::InitMaxStat(Entity *ent)
+{
+    ent->mCurHp = GetMaxHp(ent);
+    ent->mCurAp = GetMaxAp(ent);
+    ent->mCurSp = GetMaxSp(ent);
 }
 
 int StatHelper::GetMaxHp(Entity *ent)
@@ -974,4 +979,27 @@ void Npc::ClearSkCtxQueue()
         mSkillCtxQueue.front() = nullptr;
         mSkillCtxQueue.pop();
     }
+}
+
+void Npc::LoadFromData(GameContext *gctx, json &npcData)
+{
+    namespace sh = StatHelper;
+
+    mName = npcData["name"].get<std::string>();
+
+    //스킬 가져오기
+    json entSkills = npcData["skills"];
+    for (json skill : entSkills) {
+        std::string skillcode = skill.get<std::string>();
+        LearnSkill(gctx, skillcode);
+    }
+    
+    mStr = npcData["str"].get<int>();
+    mEnd = npcData["end"].get<int>();
+    mDex = npcData["dex"].get<int>();
+    mAgi = npcData["agi"].get<int>();
+    mWil = npcData["wil"].get<int>();
+    mSpd = npcData["spd"].get<int>();
+
+    //최대체력, 최대행동력은 스탯에 따라 결정
 }

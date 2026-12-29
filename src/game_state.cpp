@@ -156,10 +156,9 @@ void OverMapState::Render(GameContext& gc)
     gc.mObjm->mTeamm->RenderOnUpdate(gc.mMapm->mOverMap);
 
     //ui들 렌더링
-    gc.mUim->mToolTip->Render();    //툴팁 렌더링
     gc.mUim->RenderMapUIs(gc.mMapm->mOverMap);
-
     gc.mUim->RenderUIs();
+
     //턴종료 버튼
     if (!gc.mUim->mDialogueUI->mIsRender) gc.mUim->mTurnOverBtn->Render();
     gc.mRenderM->RenderFps();
@@ -257,6 +256,7 @@ void CityViewState::Enter(GameContext& gc)
 {
     SDL_Log("enter city view");
     Map* map = gc.mMapm->mCityMap;
+    
     gc.mTurnm->Enter(map);
     gc.mUim->mToolTipGrid = map;
     gc.mMapm->mCurrentMap = map;
