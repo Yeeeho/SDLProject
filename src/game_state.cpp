@@ -108,6 +108,7 @@ void OverMapState::Enter(GameContext& gc)
     gc.mMapm->mOverMap->mIsMapUpdate = true;
     //오버맵에서 팀 렌더링 플래그
     gc.mObjm->mTeamm->mIsTeamUpdate = true;
+    gc.mObjm->mItm->mIsRenderUpdate = true;
 
     //ui 생성
     gc.mUim->InitOvermapUIs();
@@ -144,13 +145,13 @@ void OverMapState::Render(GameContext& gc)
 {
     SDL_SetRenderDrawColor(System::sRenderer, 0x00, 0x00, 0x00, 0x00);
     SDL_RenderClear(System::sRenderer);
+    SDL_SetRenderLogicalPresentation(System::sRenderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
     
-    SDL_SetRenderLogicalPresentation(System::sRenderer, 1280, 720, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
     //맵 렌더링
     gc.mMapm->mOverMap->RenderOnUpdate();
     //아이템 렌더링
-    gc.mObjm->mItm->Render();
+    gc.mObjm->mItm->Render(gc.mMapm->mOverMap);
     //팀 렌더링
     gc.mObjm->mTeamm->RenderOnUpdate(gc.mMapm->mOverMap);
 
@@ -176,11 +177,14 @@ void SubMapState::Enter(GameContext& gc)
     gc.mUim->mFocusIcon->SetTargetMap(gc.mMapm->mSubMap);
     gc.mUim->InitSubmapUIs();
     gc.mUim->mToolTipGrid = map;
+
     gc.mTurnm->Enter(map);
 
     gc.mMapm->mSubMap->mIsMapUpdate = true;
 
     gc.mUim->mTurnOverBtn->mType = BtnType::SubMapTurnOver;
+
+    gc.mObjm->mItm->mIsRenderUpdate = true;
 }
 
 void SubMapState::Exit(GameContext& gc)
@@ -231,7 +235,7 @@ void SubMapState::Render(GameContext& gc)
     //맵 렌더링
     gc.mMapm->mSubMap->RenderOnUpdate();
     //아이템 렌더링
-    gc.mObjm->mItm->Render();
+    gc.mObjm->mItm->Render(gc.mMapm->mSubMap);
     //엔티티 렌더링
     gc.mObjm->mEntm->RenderEntities(gc.mMapm->mSubMap);
 
@@ -260,7 +264,9 @@ void CityViewState::Enter(GameContext& gc)
     
     //도시 맵 렌더링 플래그
     gc.mMapm->mCityMap->mIsMapUpdate = true;
-    
+    //아이템
+    gc.mObjm->mItm->mIsRenderUpdate = true;
+
     //ui초기화
     gc.mUim->InitCityUIs();
     //사이드바
@@ -298,7 +304,7 @@ void CityViewState::Render(GameContext& gc)
     //도시 맵 렌더링
     gc.mMapm->mCityMap->RenderOnUpdate();
     //아이템 렌더링
-    gc.mObjm->mItm->Render();
+    gc.mObjm->mItm->Render(gc.mMapm->mCityMap);
     //툴팁 렌더링
     gc.mUim->mToolTip->Render();
     gc.mUim->RenderUIs();    //ui렌더링

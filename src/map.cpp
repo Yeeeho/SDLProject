@@ -486,7 +486,7 @@ int MapHelper::GetAdjacentTID(Map *map, Direction dir, int initTID)
 MapManager::MapManager(GameContext* gctx)
 {
     //오버맵에 도시 생성
-    mOverMap = new Overmap(gctx, 0, 0, System::sWindowWidth/2 - 6 * 50 , 100, 6 ,6, 100, MapType::OverMap); //월드 맵 객체 생성
+    mOverMap = new Overmap(gctx, 0, 0, System::sWindowWidth*0.5 - 6 * 40 , 100, 6 ,6, 80, MapType::OverMap); //월드 맵 객체 생성
     mOverMap->GenerateMapTiles();
     
     int cityIdx = mOverMap->mXTiles * mOverMap->mYTiles * 0.5 - mOverMap->mXTiles * 0.5;

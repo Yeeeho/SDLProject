@@ -401,7 +401,6 @@ void UIManager::LoadMapToolTip(Map *map, int tileId)
 {
     UIHelper uh;
     TextUI* tui = mToolTip->mTui;
-    MapTile* tile = map->mMapTiles[tileId];
 
     SDL_Color tc {0x00, 0xB0, 0x00, 0xFF};
     tui->AddWord(TTFWord("타일 id:", tc, System::sFont));
@@ -455,7 +454,9 @@ void UIManager::UpdateGridToolTip(Grid* grid)
 
         if (grid->mGridType == GridType::Map) {
             Map* map = static_cast<Map*>(grid);
-            LoadMapToolTip(map, id);
+
+            if (map->mMapType == MapType::SubMap) LoadMapToolTip(map, id);
+            if (map->mMapType == MapType::OverMap) LoadMapToolTip(map, id);
         }
 
         else if (grid->mGridType == GridType::Inventory) {

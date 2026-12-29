@@ -224,14 +224,14 @@ Item* ItemManager::PopItemStack(Map *map, int tileId)
     return item;
 }
 
-void ItemManager::StoreTexture()
+void ItemManager::StoreTexture(Map* map)
 {
     if (!mIsRenderUpdate) return;
     // SDL_Log("item manager: storing texture");
     RenderManager rm;
     rm.SetRenderTarget(System::sRenderer, mTempTex);
 
-    RenderItems();
+    RenderItems(map);
 
     SDL_SetRenderTarget(System::sRenderer, nullptr);
     mIsRenderUpdate = false;
@@ -246,14 +246,10 @@ void ItemManager::RenderStoredTex()
     SDL_RenderTexture(System::sRenderer, mTempTex, nullptr, &fr);
 }
 
-void ItemManager::RenderItems()
+void ItemManager::RenderItems(Map* map)
 {
-    ItemHelper ih;
-
-    Map* currentMap = mGc->mMapm->mCurrentMap;
-
-    for (auto stack : currentMap->mItemStackMap) {
-        if (currentMap->mMapTiles[stack.first]->mIsEntOn) {
+    for (auto stack : map->mItemStackMap) {
+        if (map->mMapTiles[stack.first]->mIsEntOn) {
             continue; //엔티티가 있으면 엔티티를 우선 렌더링한다.
         } 
         Item* item = stack.second->mStack.back();
@@ -298,10 +294,10 @@ void ItemManager::RenderItem(Item* item, float x, float y, float w, float h)
 }
 
 
-void ItemManager::Render()
+void ItemManager::Render(Map* map)
 {
     RenderStoredTex();
-    StoreTexture();
+    StoreTexture(map);
 }
 
 void ItemHelper::DestroyStackObj(Map* map, int tileId) {

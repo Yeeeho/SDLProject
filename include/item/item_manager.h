@@ -41,10 +41,10 @@ class ItemManager {
     //아이템 렌더링
     void RenderItem(Item* item);
     void RenderItem(Item* item, float x, float y, float w, float h);
-    void RenderItems();
-    void StoreTexture();
+    void RenderItems(Map* map);
+    void StoreTexture(Map* map);
     void RenderStoredTex();
-    void Render();
+    void Render(Map* map);
     
     bool mIsRender {true};
     bool mIsRenderUpdate {false};
