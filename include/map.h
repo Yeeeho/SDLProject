@@ -4,7 +4,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "shape/point.h"
+
 #include "math.h"
 
 //전방 선언
@@ -166,8 +166,10 @@ class MapManager {
 };
 
 namespace MapHelper {
+    //아이디-좌표 치환
     int WhatTileOnPoint(float x, float y, Grid* grid); //이 점은 맵의 어느 타일에 있는가?
-    int WhatTileOnPoint(Point p, Grid* grid);
+    int GetTIdByTileXY(Vector2 xy, Grid* grid);
+    Vector2 GetTileXY(int tileId, Grid* grid);
 
     int GetOffsetTileId(int tileId, Grid* grid, int xdis, int ydis);
 
@@ -181,7 +183,6 @@ namespace MapHelper {
     std::vector<int> GetTilesIdBetween(Map* map, int tileId1, int tileId2);
 
     std::unordered_map<std::string, int> PosXYByTileId(int id, Grid* grid);
-    Point GetPosPoint(int tileId, Grid* grid);
 
     float GetDistanceBetween(Map* map, int TID1, int TID2);
 

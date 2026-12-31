@@ -16,11 +16,10 @@ class UIManager;
 class GameStateManager;
 class Texture;
 class Square;
-struct Point;
 class UI;
 class TTFWord;
 class Grid;
-class Map;
+class Map; class Overmap;
 class Item; class Equipment; class Consumable;
 class Camera;
 class Pawn; class Entity;
@@ -65,6 +64,8 @@ class TextUI {
     void ClearTexts();
 
     void AddWord(TTFWord word);
+    void AddWordSpace(TTF_Font* font);
+    void AddWordNL(TTF_Font* font);
     void ProcessAndAddText(std::string text, SDL_Color color, TTF_Font* font);
 
     void RenderWords();
@@ -444,6 +445,7 @@ class UIManager {
     
     void LoadInvToolTip(Grid* grid, int tileId);
     void LoadMapToolTip(Map* map, int tileId);
+    void LoadOvermapToolTip(Overmap* map, int tileId);
     void UpdateGridToolTip(Grid* grid);
     
     void HandleMapToolTipEvent(SDL_Event& e, GameStateManager& gsm, float mouseX, float mouseY);

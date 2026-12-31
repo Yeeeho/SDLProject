@@ -29,6 +29,13 @@
             ]
         },
         {
+            "type" : "utility",
+            "detail" : "ent_team_link",
+            "is_pawn_team" : true, 
+            "team_id" : 0,
+            "ent_ids" : [0]
+        },
+        {
             "type" : "dialogue",
             "//" : "대화가 끝날 때까지 기다리게 설계하셈",
             "path" : "data/dialogue/intro_dialogue.json",

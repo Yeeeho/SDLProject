@@ -10,7 +10,7 @@
 #include "game_state.h"
 #include "texture.h"
 #include "text.h"
-#include "shape/point.h"
+
 #include "square.h"
 #include "turn.h"
 #include "scenario.h"
@@ -18,6 +18,7 @@
 #include "util.h"
 #include "map.h"
 #include "entity.h"
+#include "team.h"
 #include "item/item.h"
 #include "item/item_manager.h"
 #include "skill/skill.h"
@@ -437,6 +438,35 @@ void UIManager::LoadMapToolTip(Map *map, int tileId)
     }
 }
 
+void UIManager::LoadOvermapToolTip(Overmap *map, int tileId)
+{
+    TextUI* tui = mToolTip->mTui;
+    TeamManager* teamm = mGc->mObjm->mTeamm;
+    TTF_Font* font = System::sFont;
+
+    tui->AddWord(TTFWord("오버맵 타일 id: ", System::kTc, System::sFont));
+    tui->AddWord(TTFWord(System::sFont, TextType::Space));
+    tui->AddWord(TTFWord(std::to_string(tileId), System::kTc, System::sFont));
+    tui->AddWord(TTFWord(System::sFont, TextType::NewLine));
+
+    Team* team  {nullptr};
+    for (Team* t : teamm->mNpcTeamTable) {
+        if (t->mTileId == tileId) team = t;
+    }
+    for (Team* t : teamm->mPawnTeamTable) {
+        if (t->mTileId == tileId) team = t;
+    }
+
+    if (team) {        
+        tui->AddWord(TTFWord(team->mName, System::kTc, font));
+        tui->AddWordNL(font);
+        tui->AddWord(TTFWord("팀원 수: ", System::kTc, font));
+        tui->AddWordSpace(font);
+        tui->AddWord(TTFWord(std::to_string(team->mTeamMates.size()), System::kTc, font));
+        tui->AddWordNL(font);
+    }
+}
+
 void UIManager::UpdateGridToolTip(Grid* grid)
 {
     bool isTtUpdate = mToolTip->CheckUpdate();
@@ -453,10 +483,15 @@ void UIManager::UpdateGridToolTip(Grid* grid)
         int id = MapHelper::WhatTileOnPoint(mToolTip->mRefX, mToolTip->mRefY, grid);
 
         if (grid->mGridType == GridType::Map) {
+            
             Map* map = static_cast<Map*>(grid);
-
-            if (map->mMapType == MapType::SubMap) LoadMapToolTip(map, id);
-            if (map->mMapType == MapType::OverMap) LoadMapToolTip(map, id);
+            if (map->mMapType == MapType::SubMap) {
+                LoadMapToolTip(map, id);
+            } 
+            else if (map->mMapType == MapType::OverMap) {
+                Overmap* overmap = static_cast<Overmap*>(map);
+                LoadOvermapToolTip(overmap, id);
+            }
         }
 
         else if (grid->mGridType == GridType::Inventory) {
@@ -660,6 +695,16 @@ void TextUI::AddWord(TTFWord word)
 {
     mTexts.emplace(mWordId, word);
     mWordId++;
+}
+
+void TextUI::AddWordSpace(TTF_Font *font)
+{
+    AddWord(TTFWord(font, TextType::Space));
+}
+
+void TextUI::AddWordNL(TTF_Font *font)
+{
+    AddWord(TTFWord(font, TextType::NewLine));
 }
 
 void TextUI::ProcessAndAddText(std::string text, SDL_Color color, TTF_Font *font)
@@ -1248,12 +1293,12 @@ void InventoryUI::HandleEqSlotEvent(SDL_Event &e, SlotInfo si, float mx, float m
 void InventoryUI::HandleItemEvent(SDL_Event &e, Item* item, float mx, float my)
 {
     Math mth;
-    Point p = MapHelper::GetPosPoint(item->mTileId, mGrid);
+    Vector2 p = MapHelper::GetTileXY(item->mTileId, mGrid);
 
     int tl = mGrid->mTileLen;
     bool isIn = mth.IsPointInSquare(mx, my, 
-        (float) mGrid->mOffsetX + p.mX * tl,
-        (float) mGrid->mOffsetY + p.mY * tl,
+        (float) mGrid->mOffsetX + p.x * tl,
+        (float) mGrid->mOffsetY + p.y * tl,
         (float) tl, (float) tl
     );
     if (!isIn) return;
@@ -1266,14 +1311,14 @@ void InventoryUI::HandleItemEvent(SDL_Event &e, Item* item, float mx, float my)
 
     if (item->mType == ItemType::Equipment) {
         Equipment* eq = static_cast<Equipment*>(item);
-        im->UpdatePos(mGrid, mX, mY, p.mX, p.mY);
+        im->UpdatePos(mGrid, mX, mY, p.x, p.y);
         im->Update(eq, false);
         im->Activate();        
     }
     else if (item->mType == ItemType::Consumable) {
         Consumable* cons = static_cast<Consumable*>(item);
         //여기에 아이템 메뉴 활성화 동작을 삽입..
-        im->UpdatePos(mGrid, mX, mY, p.mX, p.mY);
+        im->UpdatePos(mGrid, mX, mY, p.x, p.y);
         im->Update(cons);
         im->Activate();
     }
@@ -1295,11 +1340,11 @@ void InventoryUI::RenderThings()
     int x {0}; int y {0};
     for (auto itemPair : focusedP->mInventory) {
         Item* item = itemPair.second;
-        Point p = MapHelper::GetPosPoint(item->mTileId, mGrid);
+        Vector2 p = MapHelper::GetTileXY(item->mTileId, mGrid);
 
         itm->RenderItem(item, 
-            (float) p.mX * tl + mGrid->mOffsetX,
-            (float) p.mY * tl + mGrid->mOffsetY, 
+            (float) p.x * tl + mGrid->mOffsetX,
+            (float) p.y * tl + mGrid->mOffsetY, 
             (float) tl, (float) tl
         );
     }

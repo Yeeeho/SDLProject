@@ -1,7 +1,7 @@
 #include "pch.h"
 
 #include "math.h"
-#include "shape/point.h"
+
 #include "ai.h"
 #include "object_manager.h"
 #include "game_context.h"
@@ -183,32 +183,32 @@ void IdleState::UpdateSkillQueue(Npc* npc)
     std::vector<int> tileIds;
     Map* currentMap = mGc->mMapm->mCurrentMap;
     namespace mh = MapHelper;
-    Point p = {0, 0};
+    Vector2 xy = {0, 0};
 
     using namespace std;
     std::string message {""};
     if (mPrevTileId == -1) {
         tileIds.push_back(npc->mTileId);
         message = "update skill queue: npc moving from tile id: " + to_string(npc->mTileId);
-        p = mh::GetPosPoint(npc->mTileId, currentMap);    
+        xy = mh::GetTileXY(npc->mTileId, currentMap);    
     }
     else {
         tileIds.push_back(mPrevTileId);
         message = "update skill queue: npc moving from tile id: " + to_string(mPrevTileId);
-        p = mh::GetPosPoint(mPrevTileId, currentMap);
+        xy = mh::GetTileXY(mPrevTileId, currentMap);
     }
     SDL_Log(message.c_str());
 
-    if (num == 1) p.mX -= 1; p.mY -= 1;  
-    if (num == 2) p.mY -= 1;
-    if (num == 3) p.mX += 1; p.mY -= 1;
-    if (num == 4) p.mX += 1;
-    if (num == 5) p.mX += 1; p.mY += 1;
-    if (num == 6) p.mY += 1;
-    if (num == 7) p.mX -= 1; p.mY += 1;
-    if (num == 8) p.mX -= 1;
+    if (num == 1) xy.x -= 1; xy.y -= 1;  
+    if (num == 2) xy.y -= 1;
+    if (num == 3) xy.x += 1; xy.y -= 1;
+    if (num == 4) xy.x += 1;
+    if (num == 5) xy.x += 1; xy.y += 1;
+    if (num == 6) xy.y += 1;
+    if (num == 7) xy.x -= 1; xy.y += 1;
+    if (num == 8) xy.x -= 1;
 
-    int targetTid = mh::WhatTileOnPoint(p, currentMap);
+    int targetTid = mh::GetTIdByTileXY(xy, currentMap);
     message = "update skill queue: npc moving to tile id: " + to_string(targetTid);
     SDL_Log(message.c_str());
 
@@ -464,11 +464,11 @@ int AIMoveHelper::GetNextTID(GameContext *gctx, Map *map, int actorTID, int targ
 
 Vector2 AIMoveHelper::GetVectorFromTID(Map *map, int actorTID, int targetTID)
 {
-    Point p1 = MapHelper::GetPosPoint(actorTID, map);
-    Point p2 = MapHelper::GetPosPoint(targetTID, map);
+    Vector2 p1 = MapHelper::GetTileXY(actorTID, map);
+    Vector2 p2 = MapHelper::GetTileXY(targetTID, map);
 
-    int xdiff = p2.mX - p1.mX;
-    int ydiff = p2.mY - p1.mY;
+    int xdiff = p2.x - p1.x;
+    int ydiff = p2.y - p1.y;
 
     return Vector2{xdiff, ydiff};
 }

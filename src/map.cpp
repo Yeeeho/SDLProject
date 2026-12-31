@@ -1,7 +1,7 @@
 #include "pch.h"
 
 #include "render.h"
-#include "shape/point.h"
+
 #include "game_context.h"
 #include "object_manager.h"
 #include "turn.h"
@@ -288,25 +288,26 @@ int MapHelper::WhatTileOnPoint(float x, float y, Grid *grid)
     return id;
 }
 
-int MapHelper::WhatTileOnPoint(Point p, Grid *grid)
+int MapHelper::GetTIdByTileXY(Vector2 xy, Grid *grid)
 {
-    int xPos = p.mX; int yPos = p.mY;
+    int x = xy.x; int y = xy.y;
 
-    if (xPos >= grid->mXTiles) xPos = grid->mXTiles - 1;
-    if (yPos >= grid->mYTiles) yPos = grid->mYTiles - 1;
-    if (xPos < 0) xPos = 0;
-    if (yPos < 0) yPos = 0;
+    if (x >= grid->mXTiles) x = grid->mXTiles - 1;
+    if (y >= grid->mYTiles) y = grid->mYTiles - 1;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
     
-    int id = xPos + (grid->mXTiles * yPos);
-    return id;
+    int id = x + (grid->mXTiles * y);
+
+    return id;    
 }
 
 int MapHelper::GetOffsetTileId(int tileId, Grid *grid, int xdis, int ydis)
 {
-    Point self = GetPosPoint(tileId, grid);
-    Point target = {self.mX + xdis, self.mY + ydis};
+    Vector2 self = GetTileXY(tileId, grid);
+    Vector2 target = {self.x + xdis, self.y + ydis};
 
-    return WhatTileOnPoint(target, grid);
+    return GetTIdByTileXY(target, grid);
 }
 
 std::set<int> MapHelper::GetNearestTileIds(int centerTid, Map* map, unsigned int levelParam)
@@ -416,13 +417,13 @@ std::unordered_map<std::string, int> MapHelper::PosXYByTileId(int id, Grid *grid
     return ret;
 }
 
-Point MapHelper::GetPosPoint(int tileId, Grid *grid)
+Vector2 MapHelper::GetTileXY(int tileId, Grid *grid)
 {
     int posY = tileId / grid->mXTiles;
     int posX = tileId - posY * grid->mXTiles;
 
-    Point p = {posX, posY};
-    return p;
+    Vector2 xy = {posX, posY};
+    return xy;
 }
 
 float MapHelper::GetDistanceBetween(Map *map, int TID1, int TID2)
@@ -440,40 +441,40 @@ float MapHelper::GetDistanceBetween(Map *map, int TID1, int TID2)
 int MapHelper::GetAdjacentTID(Map *map, Direction dir, int initTID)
 {
     if (dir == Direction::East) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX +1, p.mY}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x + 1, p.y}, map);
     }
     if (dir == Direction::West) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX -1, p.mY}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x - 1, p.y}, map);
     }
     if (dir == Direction::North) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX, p.mY - 1}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x, p.y - 1}, map);
     }
     if (dir == Direction::South) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX, p.mY + 1}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x, p.y + 1}, map);
     }
     if (dir == Direction::NE) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX + 1, p.mY - 1}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x + 1, p.y - 1}, map);
     }
     if (dir == Direction::NW) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX - 1, p.mY - 1}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x - 1, p.y - 1}, map);
     }
     if (dir == Direction::SE) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX + 1, p.mY + 1}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x + 1, p.y + 1}, map);
     }
     if (dir == Direction::SW) {
-        Point p = GetPosPoint(initTID, map);
-        return WhatTileOnPoint(Point {p.mX - 1, p.mY + 1}, map);
+        Vector2 p = GetTileXY(initTID, map);
+        return GetTIdByTileXY(Vector2 {p.x - 1, p.y + 1}, map);
     }
     if (dir == Direction::None) {
         SDL_Log("[INFO] GetAdjacentTID: direction none");
-        Point p = GetPosPoint(initTID, map);
+        Vector2 p = GetTileXY(initTID, map);
         return initTID;
     }
 

@@ -161,8 +161,8 @@ int MoveHelper::GetMaxReachTid(GameContext *gctx, Npc* npc, std::vector<int> tid
         }
 
         if (merr == MoveErrorCode::PreReserved) {
-            Point p1 = MapHelper::GetPosPoint(tids[i], map);
-            Point p2 = MapHelper::GetPosPoint(tids.back(), map);
+            Vector2 p1 = MapHelper::GetTileXY(tids[i], map);
+            Vector2 p2 = MapHelper::GetTileXY(tids.back(), map);
         }
     }
 

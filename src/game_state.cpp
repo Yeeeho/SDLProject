@@ -19,6 +19,7 @@
 #include "ui.h"
 #include "text.h"
 #include "animation.h"
+#include "team.h"
 
 GameStateManager::GameStateManager()
 {

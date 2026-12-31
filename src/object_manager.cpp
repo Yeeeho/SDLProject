@@ -11,6 +11,7 @@
 #include "text.h"
 #include "city.h"
 #include "entity.h"
+#include "team.h"
 #include "map.h"
 #include "system/system.h"
 

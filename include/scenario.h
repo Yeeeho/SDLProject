@@ -68,6 +68,7 @@ class Scenario {
     //비 가상함수들
     //시나리오 진행 업데이트
     void UpdateScenario(GameContext& gc);
+    void UtilityUpdate(GameContext* gc, json& section);
     bool mIsScUpdate {true};
     int mScProgress {0};
 

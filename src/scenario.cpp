@@ -15,6 +15,7 @@
 #include "texture.h"
 #include "ui.h"
 #include "entity.h"
+#include "team.h"
 #include "skill/skill.h"
 
 using json = nlohmann::json;
@@ -74,14 +75,15 @@ void Scenario::SpawnTeam(GameContext *gctx, Overmap *map, json &teamdata)
         SDL_Log("[ERROR] scenario spawn team: cannot find xy pos in data");
     }
 
+    
 
     if (isPawnTeam) {
         PawnTeam* pteam = teamm->AllocPTeamOnTable(gctx, code);
-        teamm->SpawnTeamOnMap(map, pteam, pteam->mId);
+        teamm->SpawnTeamOnMap(map, pteam, Vector2 {x, y});
     }
     else {
         Team* team = teamm->AllocTeamOnTable(gctx, code);
-        teamm->SpawnTeamOnMap(map, team, team->mId);
+        teamm->SpawnTeamOnMap(map, team, Vector2 {x, y});
     }
 }
 
@@ -143,8 +145,9 @@ void Scenario::UpdateScenario(GameContext& gc)
     SDL_Log(message.c_str());
 
     if (sType == "utility") {
-        std::string detail = jh::GetString(section, "detail");
-        if (detail == "update_turn") gc.mTurnm->UpdateTurn();
+        UtilityUpdate(&gc, section);
+        mScProgress += 1;
+        return;
     }
 
     if (sType == "dialogue") {
@@ -207,6 +210,40 @@ void Scenario::UpdateScenario(GameContext& gc)
     }
 
     mIsScUpdate = false;
+}
+
+void Scenario::UtilityUpdate(GameContext* gc, json &section)
+{
+    namespace jh = JsonHelper;
+    TeamManager* teamm = gc->mObjm->mTeamm;
+
+    std::string detail = jh::GetString(section, "detail");
+    
+    if (detail == "update_turn") gc->mTurnm->UpdateTurn();
+
+    if (detail == "ent_team_link") {
+        int teamId = jh::GetInt(section, "team_id");
+        bool isPTeam = jh::GetBool(section, "is_pawn_team");
+        json& entIds = section["ent_ids"];
+
+        if (isPTeam) {
+            PawnTeam* pteam = teamm->mPawnTeamTable[teamId];
+
+            for (json& entId : entIds) {
+                teamm->PutEntInTeam(pteam, entId.get<int>());
+            }
+        }
+
+        else if (section.contains("npc_ids")) {
+            Team* npcteam = teamm->mNpcTeamTable[teamId];
+
+            for (json& entId : entIds) {
+                teamm->PutEntInTeam(npcteam, entId.get<int>());
+            }
+        }
+
+        SDL_Log("[INFO] scenario: linked entities to team");
+    }
 }
 
 void Scenario::UpdateDialogue(GameContext& gc, json data)
