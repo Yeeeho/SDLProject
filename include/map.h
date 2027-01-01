@@ -58,6 +58,8 @@ enum class MapType {
 struct GameEventContext;
 class Map : public Grid {
     public:
+    Map() = default;
+    ~Map();
     Map(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
     void GenerateMapTiles();
     void GenerateCityTiles();
@@ -67,7 +69,7 @@ class Map : public Grid {
     GameContext* mGctx {nullptr};
 
     //이벤트 핸들링
-    void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);
+    virtual void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);
     bool mCanHandleEvent {true};
     
     //업데이트 관련
@@ -89,7 +91,7 @@ class Map : public Grid {
     std::map<Vector2, MapTile*> mMapTileMap; //xy인덱스로 맵타일을 담는 컨테이너
 
     //엔티티
-    //아니 분리하지마 코드 더 더러워짐
+    //TODO: 서브맵 클래스 소속으로 바꿔라
     std::vector<Entity*> mNpcs; //맵에 있는 npc들 담는 컨테이너
     std::vector<Entity*> mPawns; //맵에 있는 폰들을 담는 컨테이너
 
@@ -123,6 +125,7 @@ class Overmap : public Map {
     Overmap(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType);
 
     bool HandleGameEvent(GameEventContext* gectx);
+    void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY) override;
 };
 
 //전방선언
@@ -136,6 +139,8 @@ class MapTile {
 
     //이벤트 발생
     void ActivateMoveEv();
+
+    void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);
 
     //deprecated
     void ChangeTexture(std::string path);
@@ -171,7 +176,7 @@ class MapManager {
 
 namespace MapHelper {
     //아이디-좌표 치환
-    int WhatTileOnPoint(float x, float y, Grid* grid); //이 점은 맵의 어느 타일에 있는가?
+    int GetTIdByFloatXY(float x, float y, Grid* grid); //이 점은 맵의 어느 타일에 있는가?
     int GetTIdByTileXY(Vector2 xy, Grid* grid);
     Vector2 GetTileXY(int tileId, Grid* grid);
 

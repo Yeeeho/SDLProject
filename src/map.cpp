@@ -18,6 +18,7 @@
 #include "entity.h"
 #include "skill/skill.h"
 #include "move.h"
+#include "team.h"
 
 Grid::Grid(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, GridType gt)
 {
@@ -48,7 +49,11 @@ void Grid::RenderTiles()
     }
 }
 
-Map::Map(GameContext* gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType maptype)
+Map::~Map()
+{
+}
+
+Map::Map(GameContext *gctx, int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, MapType maptype)
 {
     mGctx = gctx;
     mGridType = GridType::Map;
@@ -109,7 +114,7 @@ void Map::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mouseY)
         return;
     }
 
-    int tid = MapHelper::WhatTileOnPoint(mouseX, mouseY, this);
+    int tid = MapHelper::GetTIdByFloatXY(mouseX, mouseY, this);
     MapTile* tile = mMapTiles[tid];
 
     //턴을 잡은 엔티티가 있을 경우 타겟을 금마로 설정
@@ -260,6 +265,22 @@ void MapTile::ActivateMoveEv()
     if (mMapEv) mMapEv->Trigger();
 }
 
+void MapTile::HandleEvent(SDL_Event &e, GameContext &gc, float mouseX, float mouseY)
+{
+    if (!System::sIsLeftMouseClicked || e.type != SDL_EVENT_MOUSE_BUTTON_UP) return;
+    //클릭 후 버튼 업 감지
+
+    PawnTeam* pt = gc.mObjm->mTeamm->GetPawnTeamByTId(mId);
+    Team* t = gc.mObjm->mTeamm->GetNpcTeamByTId(mId);
+
+    if (pt) {
+        SDL_Log("pawn team here");
+    }
+    else if (t) {
+        SDL_Log("npc team here");
+    }
+}
+
 void MapTile::ChangeTexture(std::string path)
 {
     if (mTileTex->LoadFromFile(path) == false) {
@@ -275,7 +296,7 @@ bool MapTile::IsPassable()
     else return true;
 }
 
-int MapHelper::WhatTileOnPoint(float x, float y, Grid *grid)
+int MapHelper::GetTIdByFloatXY(float x, float y, Grid *grid)
 {
     float xDis = x - static_cast<float>(grid->mOffsetX + grid->mX);
     float yDis = y - static_cast<float>(grid->mOffsetY + grid->mY);
@@ -382,7 +403,7 @@ std::vector<int> MapHelper::GetTilesIdBetween(Map *map, MapTile *tile1, MapTile 
     int err = dx + dy; int e2; //오차.
 
     while (true) {
-        int id = WhatTileOnPoint(x1 * tileLen + map->mOffsetX, y1 * tileLen + map->mOffsetY, map);
+        int id = GetTIdByFloatXY(x1 * tileLen + map->mOffsetX, y1 * tileLen + map->mOffsetY, map);
         ret.push_back(id);
 
         e2 = 2*err;
@@ -494,7 +515,6 @@ MapManager::MapManager(GameContext* gctx)
     mOverMap = new Overmap(gctx, 0, 0, System::sWindowWidth*0.5 - 6 * 40 , 100, 6 ,6, 80, MapType::OverMap); //월드 맵 객체 생성
     
     int cityIdx = mOverMap->mXTiles * mOverMap->mYTiles * 0.5 - mOverMap->mXTiles * 0.5;
-    mOverMap->mMapTiles[cityIdx]->ChangeTexture("images/map/city.png");
 
     SDL_Color tc = {0xE0, 0xE0, 0xE0, 0xFF};
 
@@ -616,4 +636,23 @@ Map (gctx, x, y, offsetX, offsetY, xTiles, yTiles, tileLen, mt)
 bool Overmap::HandleGameEvent(GameEventContext *gectx)
 {
     return false;
+}
+
+void Overmap::HandleEvent(SDL_Event &e, GameContext &gc, float mouseX, float mouseY)
+{
+    if (gc.mUim->mDialogueUI->mIsRender) return;
+    if (!mCanHandleEvent) return;
+
+    mouseX += mCam->mSight.x;
+    mouseY += mCam->mSight.y;
+
+    bool isMouseInMap = Math().IsPointInSquare(mouseX, mouseY, mOffsetX, mOffsetY, mW, mH);
+    if (!isMouseInMap) {
+        gc.mUim->mTileHLUI->mIsRenderBetweenTiles = false;
+        return;
+    }
+
+    int tid = MapHelper::GetTIdByFloatXY(mouseX, mouseY, this);
+
+    mMapTiles[tid]->HandleEvent(e, gc, mouseX, mouseY);
 }

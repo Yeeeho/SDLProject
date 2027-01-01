@@ -486,7 +486,7 @@ void UIManager::UpdateGridToolTip(Grid* grid)
         tui->mTotalWidth = 0; tui->mTotalHeight = 0;
 
         
-        int id = MapHelper::WhatTileOnPoint(mToolTip->mRefX, mToolTip->mRefY, grid);
+        int id = MapHelper::GetTIdByFloatXY(mToolTip->mRefX, mToolTip->mRefY, grid);
 
         if (grid->mGridType == GridType::Map) {
             
@@ -537,7 +537,7 @@ void UIManager::HandleMapToolTipEvent(SDL_Event &e, GameStateManager &gsm, float
     } 
 
     //mouseover 중인 타일의 id를 구함
-    int id = MapHelper::WhatTileOnPoint(mouseX, mouseY, mToolTipGrid);
+    int id = MapHelper::GetTIdByFloatXY(mouseX, mouseY, mToolTipGrid);
 
     int tl = mToolTipGrid->mTileLen;
     std::unordered_map<std::string, int> xy = MapHelper::PosXYByTileId(id, mToolTipGrid);
@@ -952,6 +952,13 @@ void IconUI::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mous
 void IconUI::SetTargetMap(Map *map)
 {
     mTargetMap = map;
+}
+
+void IconUI::SetRenderTarget(int x, int y, Demeanor* demeanor)
+{
+    if (*demeanor == Demeanor::Neutral) mTex->LoadFromFile("images/ui/focus.png");
+    else if (*demeanor == Demeanor::Friendly) mTex->LoadFromFile("images/ui/focus_friendly.png");
+    else if (*demeanor == Demeanor::Hostile) mTex->LoadFromFile("images/ui/focus_hostile.png");
 }
 
 void IconUI::SetRenderTarget(Entity *ent)

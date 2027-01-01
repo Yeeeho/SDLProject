@@ -23,6 +23,7 @@ class Map; class Overmap;
 class Item; class Equipment; class Consumable;
 class Camera;
 class Pawn; class Entity;
+enum class Demeanor;
 class Skill;
 
 class UI {
@@ -179,6 +180,7 @@ class IconUI {
 
     //setter
     void SetTargetMap(Map* map);
+    void SetRenderTarget(int x, int y, Demeanor* demeanor);
     void SetRenderTarget(Entity* ent);
 
     void SetDimension(int x, int y, int w, int h);
@@ -190,6 +192,8 @@ class IconUI {
     
     private:
     int mX {0}, mY {0}, mW {0}, mH {0};
+    int RefX {0}, RefY {0}, RefW {0}, RefH {0};
+
     Entity* mTargetEnt {nullptr};
     Map* mTargetMap {nullptr};
 };

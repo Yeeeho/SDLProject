@@ -18,7 +18,7 @@ std::vector<int> MapManager::GetTilesIdBetween(Map *map, MapTile *tile1, MapTile
     int err = dx + dy; int e2; //오차.
 
     while (true) {
-        int id = WhatTileOnPoint(x1 * tileLen + map->mX, y1 * tileLen + map->mY, map);
+        int id = GetTIdByFloatXY(x1 * tileLen + map->mX, y1 * tileLen + map->mY, map);
         ret.push_back(id);
 
         e2 = 2*err;

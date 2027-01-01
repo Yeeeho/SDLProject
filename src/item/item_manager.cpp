@@ -118,7 +118,7 @@ void ItemManager::HandleEvent(SDL_Event &e, GameContext *gc, float mx, float my)
     mx += map->mCam->mSight.x;
     my += map->mCam->mSight.y;
 
-    int tileId = MapHelper::WhatTileOnPoint(mx, my, map);
+    int tileId = MapHelper::GetTIdByFloatXY(mx, my, map);
 
     //타일에 스택이 생성되지 않았다면 리턴함
     if (map->mItemStackMap.find(tileId) == map->mItemStackMap.end()) return;

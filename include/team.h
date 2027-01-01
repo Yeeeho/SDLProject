@@ -5,6 +5,7 @@
 #include <json.hpp>
 #include <SDL3/SDL.h>
 #include "math.h"
+#include "game_object.h"
 
 enum class TeamType {
     Unknown, Friendly, Enemy, Neutral
@@ -16,7 +17,7 @@ class Map;
 struct GameContext;
 
 //일반 팀
-class Team {
+class Team : public GameObject{
     public:
     Team() = default;
     Team(int id);
@@ -30,11 +31,9 @@ class Team {
 
     //오버맵에 존재하는가, 렌더링 제어용 플래그
     bool mIsOnMap = false;
-    //오버맵 위치
-    int mMapPosX, mMapPosY = 0;
 
     //타일셋 좌표
-    Vector2 mXy {-1, -1};
+    Vector2 mTileXy {-1, -1};
 
     int mTileId {-1};
 
@@ -66,6 +65,10 @@ class TeamManager {
 
     //렌더링 관련 함수
     void RenderOnUpdate(Map* map);
+
+    //색인
+    Team* GetNpcTeamByTId(int tid);
+    PawnTeam* GetPawnTeamByTId(int tid);
 
     //테이블에 실제 데이터를 할당하고 해제하는 함수
     Team* AllocTeamOnTable(GameContext* gctx, std::string code);

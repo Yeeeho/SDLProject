@@ -147,7 +147,6 @@ Pawn *EntityManager::AllocPawnOnTable(GameContext *gctx, std::string code, int p
 
 void EntityManager::DeallocEntityOnTable(GameContext* gctx, int id)
 {
-    // ReturnId(mEntTable[id], id);
     ObjectHelper::ReturnIdTo(mNpcIdTable, id);
 
     AllocNpcOnTable(gctx, "null_entity", -1, -1);

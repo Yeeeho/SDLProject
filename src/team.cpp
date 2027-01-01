@@ -50,7 +50,7 @@ TeamManager::TeamManager(GameContext* gctx)
     );
 }
 
-//아직 로직 더 필요함.
+// 아직 로직 더 필요함.
 Team* TeamManager::AllocTeamOnTable(GameContext* gctx, std::string code)
 {
     int id = ObjectHelper::GetValidIdFrom(mNpcTeamIdTable, (int)TeamSetting::MaxTeam);
@@ -123,13 +123,13 @@ void TeamManager::RenderOnUpdate(Map* map)
     for (Team* team : mNpcTeamTable) {
         if (!team->mIsOnMap) continue; //맵에 존재하는지 플래그
         // team->mTeamTex->Render(team->mMapPosX, team->mMapPosY); 
-        mGctx->mSpsm->RenderSprite("team_ss", "team.png", team->mMapPosX, team->mMapPosY, (float) map->mTileLen, (float) map->mTileLen);
+        mGctx->mSpsm->RenderSprite("team_ss", "team.png", team->mPos.x, team->mPos.y, (float) map->mTileLen, (float) map->mTileLen);
     }
 
     for (PawnTeam* pTeam : mPawnTeamTable) {
         if (!pTeam->mIsOnMap) continue;
         // pTeam->mTeamTex->Render(pTeam->mMapPosX, pTeam->mMapPosY);
-        mGctx->mSpsm->RenderSprite("team_ss", "team.png", pTeam->mMapPosX, pTeam->mMapPosY, (float) map->mTileLen, (float) map->mTileLen);
+        mGctx->mSpsm->RenderSprite("team_ss", "team.png", pTeam->mPos.x, pTeam->mPos.y, (float) map->mTileLen, (float) map->mTileLen);
     }
 
     //렌더러 타겟 해제
@@ -137,6 +137,31 @@ void TeamManager::RenderOnUpdate(Map* map)
     //렌더링 완료하면 플래그 변수 초기화
     mIsTeamUpdate = false;
 }
+
+//찾지 못하면 널포인터를 반환한다.
+Team *TeamManager::GetNpcTeamByTId(int tid)
+{
+    for (Team* t : mNpcTeamTable) {
+        if (t->mTileId == tid) {
+            return t;
+        }
+    }
+    //fail point
+    return nullptr;
+}
+
+
+PawnTeam *TeamManager::GetPawnTeamByTId(int tid)
+{
+    for (PawnTeam* pt : mPawnTeamTable) {
+        if (pt->mTileId == tid) {
+            return pt;
+        }
+    }
+    //fail point
+    return nullptr;
+}
+
 
 void TeamManager::SpawnTeamOnMap(Map *map, Team *team, int id)
 {
@@ -146,8 +171,8 @@ void TeamManager::SpawnTeamOnMap(Map *map, Team *team, int id)
     std::unordered_map<std::string, int> xy;
     xy = MapHelper::PosXYByTileId(id, map);
 
-    team->mMapPosX = map->mOffsetX + map->mTileLen * xy["x"];
-    team->mMapPosY = map->mOffsetY + map->mTileLen * xy["y"];
+    team->mPos.x = map->mOffsetX + map->mTileLen * xy["x"];
+    team->mPos.y = map->mOffsetY + map->mTileLen * xy["y"];
     team->mId = id;
 
     MapTile* tile = map->mMapTiles[id];
@@ -158,12 +183,12 @@ void TeamManager::SpawnTeamOnMap(Map *map, Team *team, Vector2 xy)
     team->mIsOnMap = true;
 
     //절대 좌표 갱신
-    team->mMapPosX = map->mOffsetX + map->mTileLen * xy.x;
-    team->mMapPosY = map->mOffsetY + map->mTileLen * xy.y;
+    team->mPos.x = map->mOffsetX + map->mTileLen * xy.x;
+    team->mPos.y = map->mOffsetY + map->mTileLen * xy.y;
 
     //위치 정보 갱신
     team->mTileId = MapHelper::GetTIdByTileXY(xy, map);
-    team->mXy = xy;
+    team->mPos = xy;
     SDL_Log("[INFO] spawned team at  TID: %d, x: %d, y: %d", team->mTileId, xy.x, xy.y);
 }
 

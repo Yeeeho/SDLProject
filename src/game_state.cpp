@@ -137,6 +137,8 @@ void OverMapState::HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, floa
 {
     gc.mMapm->mOverMap->mCam->HandleEvent(e);
 
+    gc.mMapm->mOverMap->HandleEvent(e, gc, mouseX, mouseY);
+
     gc.mUim->HandleUIEvent(e, gc, mouseX, mouseY);
     gc.mUim->HandleMapUIEvent(e, gc, gc.mMapm->mOverMap, mouseX, mouseY);
 }

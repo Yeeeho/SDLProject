@@ -21,14 +21,19 @@ TurnManager::TurnManager(GameContext *gc)
 void TurnManager::Enter(Map *map)
 {
     SDL_Log("turnmanager enter map");
+
     mCurrentMap = map;
-    if (mCurrentMap->mCurrentTurn == 0) UpdateTurn();
+    if (mCurrentMap->mCurrentTurn == 0) {
+        if (mCurrentMap->mMapType == MapType::SubMap) UpdateTurn();
+        if (mCurrentMap->mMapType == MapType::OverMap) UpdateGlobalTurn();
+    } 
 }
 
 void TurnManager::HandleEvent(SDL_Event &e, float mx, float my)
 {
     if (e.type != SDL_EVENT_KEY_DOWN || e.key.key != SDLK_SPACE) return;
-    UpdateTurn();
+    if (mCurrentMap->mMapType == MapType::SubMap) UpdateTurn();
+    if (mCurrentMap->mMapType == MapType::OverMap) UpdateGlobalTurn();
 }
 
 void TurnManager::Update()
@@ -180,4 +185,5 @@ void TurnManager::UpdateTurn()
 
 void TurnManager::UpdateGlobalTurn()
 {
+    IncGlobalTurn();
 }
