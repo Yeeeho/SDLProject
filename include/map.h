@@ -134,6 +134,10 @@ class MapTile {
     MapTile(int x, int y, int w, int h, std::string path = "images/map/frame.png");
     void Destroy();
 
+    //이벤트 발생
+    void ActivateMoveEv();
+
+    //deprecated
     void ChangeTexture(std::string path);
 
     bool IsPassable();

@@ -136,11 +136,11 @@ bool SkillContext::Activate(GameContext *gctx)
     }
 
     if (stype == "map_to_map_tp") {
-        
-    }
+            
+    } 
 
     if (stype == "teleport") {
-        MoveManager(gctx->mUim, gctx->mObjm).MoveEntityTo(mMap, mActor, mTargetTileXys[0]);
+        MoveManager(gctx, gctx->mUim, gctx->mObjm).MoveEntityTo(mMap, mActor, mTargetTileXys[0]);
         return false;
     }
 
@@ -484,7 +484,7 @@ bool SkillAction::MoveOneTile(GameContext *gctx, Entity *actor, Skill *skill, in
 
     // SDL_Log("Current ap: %d", actor->mCurAp);
 
-    MoveManager mvm = MoveManager(gctx->mUim, gctx->mObjm);
+    MoveManager mvm = MoveManager(gctx, gctx->mUim, gctx->mObjm);
     mvm.MoveEntityTo(map, actor, actor->mTileId, adjacentTid); //실제 이동
 
     gctx->mUim->mBCUI->UpdateUI(actor);

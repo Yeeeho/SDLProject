@@ -50,6 +50,11 @@ MapEvent::MapEvent(GameContext *gctx) : GameEvent(gctx)
 {
 }
 
+MapEvent::MapEvent(GameContext *gctx, GameEventContext *evctx) : GameEvent(gctx)
+{
+    mGeCtx = evctx;
+}
+
 MapEvent::MapEvent(GameContext *gctx, SkillContext *skctx) : GameEvent(gctx)
 {
     mSkCtx = skctx;
@@ -62,5 +67,11 @@ void MapEvent::SetSkillCtx(SkillContext *skctx)
 
 void MapEvent::Trigger()
 {
-    mGctx->mObjm->QueueSkillCtx(mSkCtx);
+    if (mGeCtx) mGctx->mEvm->DispatchEvent(mGeCtx);
+    if (mSkCtx) mGctx->mObjm->QueueSkillCtx(mSkCtx); 
+}
+
+GameEventContext::GameEventContext(EventTarget evt, EventDetail evd )
+{
+    mTarget = evt; mDetail = evd;
 }

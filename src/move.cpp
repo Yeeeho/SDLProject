@@ -8,9 +8,11 @@
 #include "map.h"
 #include "entity.h"
 #include "ai.h"
+#include "game_event.h"
 
-MoveManager::MoveManager(UIManager* uim, ObjectManager* objm)
+MoveManager::MoveManager(GameContext* gctx, UIManager* uim, ObjectManager* objm)
 {
+    mGc = gctx;
     mUim = uim; mObjm = objm;
 }
 
@@ -33,7 +35,7 @@ void MoveManager::MoveEntityTo(Map *map, Entity *ent, Vector2 xy)
 MoveEntityTo(map, ent, ent->mTileId, map->mMapTileMap[xy]->mId);
 }
 
-//개간단한 함수다.
+//실제로 이동시키는 메서드
 void MoveManager::MoveEntityTo(Map *map, Entity *ent, int currentTId, int targetTId)
 {
     MapTile* originTile = map->mMapTiles[currentTId];
@@ -54,6 +56,8 @@ void MoveManager::MoveEntityTo(Map *map, Entity *ent, int currentTId, int target
     mUim->mToolTip->mIsRenderUpdate = true;
     //타일 강조 ui의 참조 타일 컨테이너도 비움
     mUim->mTileHLUI->ClearTileIds();
+ 
+    targetTile->ActivateMoveEv();
 }
 
 bool MoveHelper::CheckDiagonalMove(int firstTileId, int lastTileId, Map* map)

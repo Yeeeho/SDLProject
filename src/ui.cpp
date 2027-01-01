@@ -449,7 +449,7 @@ void UIManager::LoadOvermapToolTip(Overmap *map, int tileId)
     tui->AddWord(TTFWord(std::to_string(tileId), System::kTc, System::sFont));
     tui->AddWord(TTFWord(System::sFont, TextType::NewLine));
 
-    Team* team  {nullptr};
+    Team* team  {nullptr}; 
     for (Team* t : teamm->mNpcTeamTable) {
         if (t->mTileId == tileId) team = t;
     }

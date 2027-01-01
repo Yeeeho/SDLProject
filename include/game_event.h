@@ -5,7 +5,7 @@ class Entity;
 class Map;
 
 enum class EventDetail {
-    EnemiesDead
+    EnemiesDead, PawnsReturnToOvermap
 };
 
 enum class EventTarget {
@@ -14,7 +14,7 @@ enum class EventTarget {
 
 struct GameEventContext {
     public:
-
+    GameEventContext(EventTarget, EventDetail);
     EventTarget mTarget;
     EventDetail mDetail;
 };
@@ -32,12 +32,14 @@ class GameEvent {
 class MapEvent : public GameEvent {
     public:
     MapEvent(GameContext* gctx);
+    MapEvent(GameContext* gctx, GameEventContext* evctx);
     MapEvent(GameContext* gctx, SkillContext* skctx); //생성과 동시에 컨텍스트 설정
     void SetSkillCtx(SkillContext* skctx);
     void Trigger();
 
     private:
-    SkillContext* mSkCtx;
+    SkillContext* mSkCtx {nullptr};
+    GameEventContext* mGeCtx {nullptr};
 };               
 
 class Map; class GameContext;

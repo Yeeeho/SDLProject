@@ -4,6 +4,7 @@
 
 #include "game_context.h"
 #include "object_manager.h"
+#include "game_event.h"
 #include "turn.h"
 #include "map.h"
 #include "ui.h"
@@ -13,11 +14,10 @@
 #include "texture.h"
 #include "system/system.h"
 #include "scenario.h"
-#include "square.h"
+ #include "square.h"
 #include "entity.h"
 #include "skill/skill.h"
 #include "move.h"
-#include "game_event.h"
 
 Grid::Grid(int x, int y, int offsetX, int offsetY, int xTiles, int yTiles, int tileLen, GridType gt)
 {
@@ -253,6 +253,11 @@ void MapTile::Destroy()
     }
 
     delete this;
+}
+
+void MapTile::ActivateMoveEv()
+{
+    if (mMapEv) mMapEv->Trigger();
 }
 
 void MapTile::ChangeTexture(std::string path)
@@ -512,12 +517,12 @@ void Submap::SetDefaultMapEvs(GameContext* gctx)
     //TODO: 이동함수를 이벤트객체에 전달해주기
     for (int i = 0; i < mXTiles; i++) {
         if (!mMapTileMap[Vector2 {i, 0}]) 
-        mMapTileMap[Vector2 {i, 0}]->mMapEv = new MapEvent(gctx);
-        mMapTileMap[Vector2 {i, mYTiles-1}]->mMapEv = new MapEvent(gctx);
+        mMapTileMap[Vector2 {i, 0}]->mMapEv = new MapEvent(gctx, new GameEventContext(EventTarget::Submap, EventDetail::PawnsReturnToOvermap));
+        mMapTileMap[Vector2 {i, mYTiles-1}]->mMapEv = new MapEvent(gctx, new GameEventContext(EventTarget::Submap, EventDetail::PawnsReturnToOvermap));
     }
     for (int i = 0; i < mYTiles; i++) {
-        mMapTileMap[Vector2 {0, i}]->mMapEv = new MapEvent(gctx);
-        mMapTileMap[Vector2 {mXTiles-1, i}]->mMapEv = new MapEvent(gctx);
+        mMapTileMap[Vector2 {0, i}]->mMapEv = new MapEvent(gctx, new GameEventContext(EventTarget::Submap, EventDetail::PawnsReturnToOvermap));
+        mMapTileMap[Vector2 {mXTiles-1, i}]->mMapEv = new MapEvent(gctx, new GameEventContext(EventTarget::Submap, EventDetail::PawnsReturnToOvermap));
     }
 }
 
@@ -559,6 +564,7 @@ bool Submap::HandleGameEvent(GameEventContext* gectx)
 
     using ed = EventDetail;
 
+    //적이 모두 사망했음
     if (gectx->mDetail == ed::EnemiesDead) {
         int i = 0;
         for (Condition* cond : mConds) {
@@ -568,6 +574,24 @@ bool Submap::HandleGameEvent(GameEventContext* gectx)
             }
             i++;
         }
+    }
+
+    //아군이 오버맵으로 귀환한다.
+    else if (gectx->mDetail == ed::PawnsReturnToOvermap) {
+        Map* map {nullptr};
+        if (gectx->mTarget == EventTarget::Submap) map = mGctx->mMapm->mSubMap;
+        else if (gectx->mTarget == EventTarget::Citymap) map = mGctx->mMapm->mCityMap;
+        else {
+            SDL_Log("[WARN] Submap Eventhandler: No map selected!");
+            map = mGctx->mMapm->mSubMap;
+        } 
+
+        for (Entity* ent : map->mPawns) {
+            mGctx->mObjm->mEntm->DespawnEntity(*mGctx->mObjm, map, ent);
+        }
+
+        SDL_Log("[EVENT] Pawns returned to overmap team");
+        return true;
     }
 
     return false;

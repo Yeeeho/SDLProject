@@ -4,6 +4,7 @@
 #include "math.h"
 
 class Npc;
+struct GameContext;
 class UIManager;
 class ObjectManager;
 class Entity;
@@ -12,7 +13,9 @@ class MapTile;
 
 class MoveManager {
     public:
-    MoveManager(UIManager* uim, ObjectManager* objm);
+    MoveManager(GameContext* gctx, UIManager* uim, ObjectManager* objm);
+
+    GameContext* mGc {nullptr};
     UIManager* mUim {nullptr}; //해제하면 큰일난다.
     ObjectManager* mObjm {nullptr};
 
