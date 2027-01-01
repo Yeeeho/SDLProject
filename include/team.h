@@ -19,7 +19,7 @@ struct GameContext;
 class Team {
     public:
     Team() = default;
-    Team(std::string path, int id);
+    Team(int id);
 
     TeamType mType {TeamType::Neutral};
     //식별용 아이디
@@ -42,15 +42,12 @@ class Team {
     int mMaxMember = 4;
     //실제 팀원인 엔티티 객체들을 저장하는 컨테이너
     std::vector<int> mTeamMates;
-
-    //텍스처
-    Texture* mTeamTex{nullptr};
 };
 
 //플레이어(부하) 팀
 class PawnTeam : public Team{
     public:
-    PawnTeam(std::string path, int id);
+    PawnTeam(int id);
 
     int supply = 0; //팀이 보유한 보급품량
 };
@@ -65,7 +62,7 @@ using json = nlohmann::json;
 
 class TeamManager {
     public:
-    TeamManager();
+    TeamManager(GameContext* gctx);
 
     //렌더링 관련 함수
     void RenderOnUpdate(Map* map);
@@ -86,6 +83,8 @@ class TeamManager {
     void OutEntInTeam(Team* team, int id); //아이디에 해당하는 엔티티 제외
 
     void LinkEntsToTeam(Team* team, const std::set<int>& entIds); //여러개의 엔티티를 팀이 참조하게 함
+
+    GameContext* mGctx {nullptr};
 
     //현재 서브맵에 입장한 팀
     Team* mSubmapTeam {nullptr};

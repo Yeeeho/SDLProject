@@ -177,3 +177,7 @@ void TurnManager::UpdateTurn()
         }
     }
 }
+
+void TurnManager::UpdateGlobalTurn()
+{
+}

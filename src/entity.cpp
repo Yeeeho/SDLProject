@@ -211,6 +211,7 @@ void EntityManager::SpawnEntityOnMap(ObjectManager &objm, Map *map, Entity *ent,
 //엔티티 스폰의 정확히 반대 역할을 한다.
 void EntityManager::DespawnEntity(ObjectManager &objm, Map *map, Entity *ent)
 {
+    SDL_Log("--> Despawning entity");
     ent->mIsOnMap = false;
     int tid = ent->mTileId;
     MapTile* tile = map->mMapTiles[tid];
@@ -235,6 +236,8 @@ void EntityManager::DespawnEntity(ObjectManager &objm, Map *map, Entity *ent)
             i ++;
         }
     }
+
+    SDL_Log("[INFO] Despawned entity on map, entity code: %s, id: %d", ent->mCode.c_str(), ent->mId);
 }
 
 bool EntityManager::PickUpItemFromMap(GameContext& gc, int tileId, int itemId, Pawn *p)

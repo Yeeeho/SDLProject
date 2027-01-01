@@ -330,7 +330,6 @@ std::set<int> MapHelper::GetNearestTileIds(int centerTid, Map* map, unsigned int
     SDL_Log("getting nearest tile ids, center id : %d", centerTid);
 
     for (int xdis = -level; xdis <= level; xdis += level) {
-        SDL_Log("hey");
         for (int ydis = -level; ydis <= level; ydis += level) {
             if (xdis == 0 && ydis == 0) continue;
             int id = GetOffsetTileId(centerTid, map, xdis, ydis);
@@ -575,9 +574,19 @@ bool Submap::HandleGameEvent(GameEventContext* gectx)
             i++;
         }
     }
-
     //아군이 오버맵으로 귀환한다.
     else if (gectx->mDetail == ed::PawnsReturnToOvermap) {
+        //맵에 있는 제약조건을 검사한다.
+        for (Condition* cond : mConds) {
+            for (CondRestriction cr : cond->mRestricts) {
+                if (cr == CondRestriction::CannotEscape) {
+                    //도망못가
+                    SDL_Log("[INFO] Submap Eventandler: cannot escape");
+                    return true;
+                }
+            }
+        }
+
         Map* map {nullptr};
         if (gectx->mTarget == EventTarget::Submap) map = mGctx->mMapm->mSubMap;
         else if (gectx->mTarget == EventTarget::Citymap) map = mGctx->mMapm->mCityMap;

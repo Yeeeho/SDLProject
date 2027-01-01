@@ -260,8 +260,6 @@ void ItemManager::RenderItems(Map* map)
 void ItemManager::RenderItem(Item* item)
 {
     // SDL_Log("rendering an item");
-    SDL_Log(std::to_string((int) item->mType).c_str());
-    ItemHelper ih;
     Map* currentMap = mGc->mMapm->mCurrentMap;
     std::unordered_map<std::string, int> xy = MapHelper::PosXYByTileId(item->mTileId, mGc->mMapm->mCurrentMap);
     float itemX = (float) (xy["x"] * currentMap->mTileLen + currentMap->mOffsetX);

@@ -30,12 +30,11 @@ bool EventManager::HandleGameEvent()
 
     if (target == EventTarget::Submap) eventHandled = mGctx->mMapm->mSubMap->HandleGameEvent(gectx);
     else if (target == EventTarget::Overmap) eventHandled = mGctx->mMapm->mOverMap->HandleGameEvent(gectx); 
-    // else if (target == EventTarget::Citymap) eventHandled = mGctx->mMapm->mCityMap->HandleGameEvent(gectx);
+    else if (target == EventTarget::Citymap) {};
 
     //큐 앞부분 버리기
     mGeCtxQueue.pop();
     delete gectx;
-    gectx = nullptr;
 
     SDL_Log("[INFO] Event manager: game event handled");
     return eventHandled;
@@ -67,7 +66,8 @@ void MapEvent::SetSkillCtx(SkillContext *skctx)
 
 void MapEvent::Trigger()
 {
-    if (mGeCtx) mGctx->mEvm->DispatchEvent(mGeCtx);
+    //warning: 새로 만들어서 디스패치 해야지
+    if (mGeCtx) mGctx->mEvm->DispatchEvent(new GameEventContext(mGeCtx->mTarget, mGeCtx->mDetail));
     if (mSkCtx) mGctx->mObjm->QueueSkillCtx(mSkCtx); 
 }
 

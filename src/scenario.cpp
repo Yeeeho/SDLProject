@@ -190,9 +190,10 @@ void Scenario::UpdateScenario(GameContext& gc)
                 std::string condType = jh::GetString(cond, "type");
                 std::string where = jh::GetString(cond, "where");
 
-                std::vector<std::string> restrictions;
+                std::vector<CondRestriction> restrictions;
                 for (json restriction : cond["restrictions"]) {
-                    restrictions.push_back(restriction.get<std::string>());
+                    std::string rest = restriction.get<std::string>();
+                    restrictions.push_back(COND_RESTRICTION_MAP.at(rest));
                 }
 
                 std::vector<std::string> details;
@@ -404,6 +405,8 @@ void ScenarioManager::DestroyCurrentScenario()
 
 void ScenarioManager::PublishCondition(Condition* cond, Submap *submap)
 {
+    submap->mConds.push_back(cond);
+    SDL_Log("[INFO] Condition pushed to submap, condtype: %s", cond->mCondType.c_str());
 }
 
 void ScenarioManager::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mouseY)
@@ -447,7 +450,7 @@ Map *ScenarioHelper::GetMap(GameContext &gc, std::string where)
     return map;
 }
 
-Condition::Condition(std::string condType, std::vector<std::string>& details, std::vector<GameObject *>& targets, std::vector<std::string>& restricts)
+Condition::Condition(std::string condType, std::vector<std::string>& details, std::vector<GameObject *>& targets, std::vector<CondRestriction>& restricts)
 {
     mCondType = condType;
     mDetails = details;
@@ -462,6 +465,11 @@ bool Condition::DoesContainDetail(std::string detail)
     }
 
     return false;
+}
+
+bool Condition::DoesContainRestriction(CondRestriction rest)
+{
+    return true;
 }
 
 void Condition::Complete()

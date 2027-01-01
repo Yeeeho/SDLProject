@@ -161,11 +161,17 @@ void Button::HandleEvent(SDL_Event &e, GameContext& gc, float mouseX, float mous
         gc.mGsm->mIsStateChange = true;
     }
     else if (mType == BtnType::SubMapTurnOver) {
-        SDL_Log("submap turn over button pressed");
+        SDL_Log("[INFO] submap turn over button pressed");
         gc.mTurnm->UpdateTurn();
     }
+
+    else if (mType == BtnType::OverMapTurnOver) {
+        SDL_Log("[INFO] overmap turn over button pressed");
+        gc.mTurnm->UpdateGlobalTurn();
+    }
+
     else {
-        SDL_Log("button action not specified");
+        SDL_Log("[ERROR] button action not specified");
     }
 }
 

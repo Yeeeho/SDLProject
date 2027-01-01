@@ -177,6 +177,7 @@ SpriteSheetManager::SpriteSheetManager()
 {
     LoadSs("images/entity");
     LoadSs("images/effect");
+    LoadSs("images/team");
 }
 
 void SpriteSheetManager::LoadSs(std::string directoryPath)

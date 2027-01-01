@@ -12,36 +12,25 @@
 #include "camera.h"
 
 
-Team::Team(std::string path, int id)
+Team::Team(int id)
 {
     mId = id;
-
-    mTeamTex = new Texture();
-    if (mTeamTex->LoadFromFile(path) == false) {
-        std::string message = path + " not loaded";
-        SDL_Log(message.c_str());
-    }
 }
 
-PawnTeam::PawnTeam(std::string path, int id)
+PawnTeam::PawnTeam(int id) : Team(id)
 {
-    mId = id;
-
-    mTeamTex = new Texture();
-    if (mTeamTex->LoadFromFile(path) == false) {
-        std::string message = path + " not loaded";
-        SDL_Log(message.c_str());
-    }
 }
 
-TeamManager::TeamManager()
+TeamManager::TeamManager(GameContext* gctx)
 {
+    mGctx = gctx;
+
     JsonHelper::LoadJsonFile(mNpcTeamDb, "data/team/npc_team.json");
     JsonHelper::LoadJsonFile(mPawnTeamDb, "data/team/pawn_team.json");
 
     mNpcTeamIdTable.reserve((size_t)TeamSetting::MaxTeam);
     for (int i = 0; i <(int)TeamSetting::MaxTeam;  i++) {
-        mNpcTeamTable[i] = new Team("images/team/null_team.png", i);
+        mNpcTeamTable[i] = new Team(i);
         mNpcTeamTable[i]->mName = "null_team";
 
         mNpcTeamIdTable.push_back(i);
@@ -49,7 +38,7 @@ TeamManager::TeamManager()
 
     mPawnTeamIdTable.reserve((size_t)TeamSetting::MaxPawnTeam);
     for (int i = 0; i <(int)TeamSetting::MaxPawnTeam; i++) {
-        mPawnTeamTable[i] = new PawnTeam("images/team/null_team.png", i);
+        mPawnTeamTable[i] = new PawnTeam(i);
         mPawnTeamTable[i]->mName = "null_pawn_team";
     
         mPawnTeamIdTable.push_back(i);
@@ -77,8 +66,6 @@ Team* TeamManager::AllocTeamOnTable(GameContext* gctx, std::string code)
     team->mId = id;
     team->mCode = code;
     team->mName = JsonHelper::GetString(teamdata, "name");
-
-    team->mTeamTex->LoadFromFile(JsonHelper::GetString(teamdata, "img_path"));
 
     SDL_Log("[INFO] npc team allocated: code: %s, id: %d", code.c_str(), id);
 
@@ -109,8 +96,6 @@ PawnTeam* TeamManager::AllocPTeamOnTable(GameContext* gctx, std::string code)
     pteam->mCode = code;
     pteam->mName = JsonHelper::GetString(pteamdata, "name");
 
-    pteam->mTeamTex->LoadFromFile(JsonHelper::GetString(pteamdata, "img_path"));
-
     SDL_Log("[INFO] pawn team allocated: code: %s, id: %d", code.c_str(), id);
 
     return pteam;
@@ -134,17 +119,17 @@ void TeamManager::RenderOnUpdate(Map* map)
     RenderManager rm;
     rm.SetRenderTarget(System::sRenderer, mTempTex);
 
-    //실제 렌더링 로직, 아직 미구현
+    //wip
     for (Team* team : mNpcTeamTable) {
         if (!team->mIsOnMap) continue; //맵에 존재하는지 플래그
-
-        team->mTeamTex->Render(team->mMapPosX, team->mMapPosY);
+        // team->mTeamTex->Render(team->mMapPosX, team->mMapPosY); 
+        mGctx->mSpsm->RenderSprite("team_ss", "team.png", team->mMapPosX, team->mMapPosY, (float) map->mTileLen, (float) map->mTileLen);
     }
 
     for (PawnTeam* pTeam : mPawnTeamTable) {
         if (!pTeam->mIsOnMap) continue;
-
-        pTeam->mTeamTex->Render(pTeam->mMapPosX, pTeam->mMapPosY);
+        // pTeam->mTeamTex->Render(pTeam->mMapPosX, pTeam->mMapPosY);
+        mGctx->mSpsm->RenderSprite("team_ss", "team.png", pTeam->mMapPosX, pTeam->mMapPosY, (float) map->mTileLen, (float) map->mTileLen);
     }
 
     //렌더러 타겟 해제

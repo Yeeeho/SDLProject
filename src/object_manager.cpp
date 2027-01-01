@@ -21,7 +21,7 @@ ObjectManager::ObjectManager(GameContext* gc)
     mJsm = new JsonManager();
     mItm = new ItemManager(gc);
     mEntm = new EntityManager(gc); 
-    mTeamm = new TeamManager(); 
+    mTeamm = new TeamManager(gc); 
     mCity = new City(5, 5); 
 }
 

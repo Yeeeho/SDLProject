@@ -1,0 +1,48 @@
+{
+    "spritesheet_width": 400,
+    "spritesheet_height": 200,
+    "cell_width": 100,
+    "cell_height": 100,
+    "sprites": [
+        {
+            "filename": "null_team.png",
+            "order": 0,
+            "width": 100,
+            "height": 100,
+            "x": 0,
+            "y": 0
+        },
+        {
+            "filename": "error_team.png",
+            "order": 1,
+            "width": 96,
+            "height": 96,
+            "x": 100,
+            "y": 0
+        },
+        {
+            "filename": "enemy_team.png",
+            "order": 2,
+            "width": 100,
+            "height": 100,
+            "x": 200,
+            "y": 0
+        },
+        {
+            "filename": "enemy_team_red.png",
+            "order": 3,
+            "width": 100,
+            "height": 100,
+            "x": 300,
+            "y": 0
+        },
+        {
+            "filename": "team.png",
+            "order": 4,
+            "width": 100,
+            "height": 100,
+            "x": 0,
+            "y": 100
+        }
+    ]
+}

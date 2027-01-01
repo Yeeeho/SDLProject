@@ -115,7 +115,6 @@ void OverMapState::Enter(GameContext& gc)
     gc.mUim->InitOvermapUIs();
     //사이드바
     gc.mUim->uiMap["titleButton"] = new Button(10, 10 + gc.mUim->mTopPanelH, 100, 50, "타이틀로", BtnType::Title);
-    gc.mUim->uiMap["cityViewButton"] = new Button(10, 70 + gc.mUim->mTopPanelH, 100, 50, "도시", BtnType::City);
     //턴 종료 버튼 타입 변경
     gc.mUim->mTurnOverBtn->mType = BtnType::OverMapTurnOver;
 }
@@ -272,7 +271,6 @@ void CityViewState::Enter(GameContext& gc)
     gc.mUim->InitCityUIs();
     //사이드바
     gc.mUim->uiMap["titleButton"] = new Button(10, 10 + gc.mUim->mTopPanelH, 100, 50, "타이틀로", BtnType::Title);
-    gc.mUim->uiMap["overMapButton"] = new Button(10, 70 + gc.mUim->mTopPanelH, 100, 50, "오버맵", BtnType::OverMap);
 
     gc.mUim->mTurnOverBtn->mType = BtnType::CityMapTurnOver;
 }

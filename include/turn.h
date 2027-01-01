@@ -28,7 +28,8 @@ class TurnManager {
     bool mIsQueueUpdate {true};
 
     void UpdateSkillQueue(Npc* npc); //엔피시 스킬 큐 업데이트
-    void UpdateTurn(); //턴 업데이트
+    void UpdateTurn(); //서브맵 턴 업데이트
+    void UpdateGlobalTurn(); //글로벌 턴 업데이트
 
     GameContext* mGc {nullptr};
 
