@@ -10,7 +10,8 @@
 #include "map.h"
 #include "entity.h"
 #include "camera.h"
-
+#include "ui.h"
+#include "util.h"
 
 Team::Team(int id)
 {
@@ -63,6 +64,10 @@ Team* TeamManager::AllocTeamOnTable(GameContext* gctx, std::string code)
     else teamdata = teamDatas["error_team"];
 
     Team* team = mNpcTeamTable[id];
+    
+    std::string demeanor = JsonHelper::GetString(teamdata, "demeanor");
+    team->mDemeanor = StringTo(DEMEANOR_MAP, demeanor, Demeanor::Unknown);    
+
     team->mId = id;
     team->mCode = code;
     team->mName = JsonHelper::GetString(teamdata, "name");
@@ -92,6 +97,8 @@ PawnTeam* TeamManager::AllocPTeamOnTable(GameContext* gctx, std::string code)
     else pteamdata = pteamDatas["error_team"];
 
     PawnTeam* pteam = mPawnTeamTable[id];
+
+    pteam->mDemeanor = Demeanor::Friendly;
     pteam->mId = id;
     pteam->mCode = code;
     pteam->mName = JsonHelper::GetString(pteamdata, "name");
@@ -119,7 +126,6 @@ void TeamManager::RenderOnUpdate(Map* map)
     RenderManager rm;
     rm.SetRenderTarget(System::sRenderer, mTempTex);
 
-    //wip
     for (Team* team : mNpcTeamTable) {
         if (!team->mIsOnMap) continue; //맵에 존재하는지 플래그
         // team->mTeamTex->Render(team->mMapPosX, team->mMapPosY); 
@@ -188,7 +194,6 @@ void TeamManager::SpawnTeamOnMap(Map *map, Team *team, Vector2 xy)
 
     //위치 정보 갱신
     team->mTileId = MapHelper::GetTIdByTileXY(xy, map);
-    team->mPos = xy;
     SDL_Log("[INFO] spawned team at  TID: %d, x: %d, y: %d", team->mTileId, xy.x, xy.y);
 }
 
@@ -232,7 +237,13 @@ void TeamManager::OutEntInTeam(Team *team, int id)
     SDL_Log(message.c_str());
 }
 
-void TeamManager::LinkEntsToTeam(Team *team, const std::set<int>& entIds)
+void TeamManager::FocusTeam(Team *team)
+{
+    mGctx->mUim->mFocusIcon->SetRenderTarget(team, &team->mDemeanor);
+    mGctx->mUim->mFocusIcon->mIsRender = true;
+}
+
+void TeamManager::LinkEntsToTeam(Team *team, const std::set<int> &entIds)
 {
     for (int entId : entIds) {
         PutEntInTeam(team, entId);

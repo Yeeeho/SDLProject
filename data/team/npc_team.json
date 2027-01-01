@@ -7,7 +7,8 @@
         },
         "test" : {
             "name" : "test",
-            "img_path" : "images/team/enemy_team_red.png"
+            "img_path" : "images/team/enemy_team_red.png",
+            "demeanor" : "neutral"
         }
 
     }

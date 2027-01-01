@@ -79,8 +79,8 @@ Npc *EntityManager::AllocNpcOnTable(GameContext *gctx, std::string code, int ent
     Npc* ent = mEntTable[entId];
 
     ent->mId = entId;
-    ent->mMapX = xMapPos;
-    ent->mMapY = yMapPos;
+    ent->mPos.x = xMapPos;
+    ent->mPos.y = yMapPos;
     ent->mCode = code;
 
     //데이터 읽고 가져오기
@@ -197,9 +197,9 @@ void EntityManager::SpawnEntityOnMap(ObjectManager &objm, Map *map, Entity *ent,
     std::unordered_map<std::string, int> xy;
     xy = MapHelper::PosXYByTileId(tileId, map);
 
-    ent->mMapX = map->mOffsetX + map->mTileLen * xy["x"];
-    ent->mMapY = map->mOffsetY + map->mTileLen * xy["y"];
-    std::string message = "entity spawned at: " + std::to_string(ent->mMapX) + ", " + std::to_string(ent->mMapY);
+    ent->mPos.x = map->mOffsetX + map->mTileLen * xy["x"];
+    ent->mPos.y = map->mOffsetY + map->mTileLen * xy["y"];
+    std::string message = "entity spawned at: " + std::to_string(ent->mPos.x) + ", " + std::to_string(ent->mPos.y);
     SDL_Log(message.c_str());
 
     //맵 엔티티 컨테이너에 엔티티를 추가한다.
@@ -449,7 +449,7 @@ void EntityManager::FocusEntity(GameContext &gc, Map *map, Entity *ent)
     
     //TODO: 미리 로드해놔라
     //엔티티 태도에 따라 포커스 텍스처를 변경.
-    gc.mUim->mFocusIcon->SetRenderTarget(ent);
+    gc.mUim->mFocusIcon->SetRenderTarget(ent, &ent->mDemeanor);
     gc.mUim->mFocusIcon->ChangeByDemeanor(ent);
     gc.mUim->mFocusIcon->mIsRender = true;
 
@@ -502,7 +502,7 @@ void EntityManager::RenderEntity(Entity *ent, Map* map)
     // SDL_Log(ssName.c_str());
 
     mGc->mSpsm->RenderSprite(ssName, ent->mCode + ".png",
-        ent->mMapX - map->mCam->mSight.x, ent->mMapY - map->mCam->mSight.y,
+        ent->mPos.x - map->mCam->mSight.x, ent->mPos.y - map->mCam->mSight.y,
         (float) map->mTileLen, (float) map->mTileLen
     );
 }

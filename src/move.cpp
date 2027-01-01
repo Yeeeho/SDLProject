@@ -23,10 +23,10 @@ void MoveManager::SetEntitySpeed(Entity *ent, int xspd, int yspd)
 }
 
 void MoveManager::MoveEntity(Map* map, Entity* ent) {
-    ent->mMapX += ent->mXspeed;
+    ent->mPos.x += ent->mXspeed;
     ent->mXspeed = 0;
 
-    ent->mMapY += ent->mYspeed;
+    ent->mPos.y += ent->mYspeed;
     ent->mYspeed = 0;
 }
 
@@ -41,8 +41,8 @@ void MoveManager::MoveEntityTo(Map *map, Entity *ent, int currentTId, int target
     MapTile* originTile = map->mMapTiles[currentTId];
     MapTile* targetTile = map->mMapTiles[targetTId];
     //좌표 변경
-    ent->mMapX = targetTile->mX;
-    ent->mMapY = targetTile->mY;
+    ent->mPos.x = targetTile->mX;
+    ent->mPos.y = targetTile->mY;
 
     //엔티티가 참조하는 타일 id 덮어쓰기
     ent->mTileId = targetTId;

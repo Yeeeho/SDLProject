@@ -99,7 +99,7 @@ void TurnManager::TakeTurn(Entity *ent)
     if (!ent->mIsPawn) {
         AI* ai = entm->mEntAI;
         mGc->mUim->mFocusIcon->mIsRender = true;
-        mGc->mUim->mFocusIcon->SetRenderTarget(ent);
+        mGc->mUim->mFocusIcon->SetRenderTarget(ent, &ent->mDemeanor);
         ai->TakeTurn(mGc, (Npc*) ent);
     }
 }

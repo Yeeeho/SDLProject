@@ -543,7 +543,7 @@ bool SkillAction::AffectTarget(GameContext *gctx, Skill *skill, Entity *actor, s
         //애니메이션 컨텍스트를 애니메이션 매니저에 로드함.
         int tl = map->mTileLen;
         SDL_FRect entFRect = {
-            (float) ent->mMapX, (float) ent->mMapY,
+            (float) ent->mPos.x, (float) ent->mPos.y,
             (float) tl,(float) tl
         };
 

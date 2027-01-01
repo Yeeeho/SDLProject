@@ -100,6 +100,9 @@ void OverMapState::Enter(GameContext& gc)
     Map* map = gc.mMapm->mOverMap;
 
     gc.mTurnm->Enter(map);
+
+    gc.mUim->mFocusIcon->SetTargetMap(gc.mMapm->mOverMap);
+    gc.mUim->mFocusIcon->mIsRender = false;
     gc.mUim->mToolTipGrid = map; 
     //시나리오 로딩
 
@@ -110,6 +113,8 @@ void OverMapState::Enter(GameContext& gc)
     //오버맵에서 팀 렌더링 플래그
     gc.mObjm->mTeamm->mIsTeamUpdate = true;
     gc.mObjm->mItm->mIsRenderUpdate = true;
+
+    gc.mObjm->mTeamm->mFocusedTeam = nullptr;
 
     //ui 생성
     gc.mUim->InitOvermapUIs();
@@ -158,6 +163,7 @@ void OverMapState::Render(GameContext& gc)
     gc.mObjm->mTeamm->RenderOnUpdate(gc.mMapm->mOverMap);
 
     //ui들 렌더링
+    gc.mUim->mFocusIcon->Render();
     gc.mUim->RenderMapUIs(gc.mMapm->mOverMap);
     gc.mUim->RenderUIs();
 
@@ -175,7 +181,12 @@ void SubMapState::Enter(GameContext& gc)
     Map* map = gc.mMapm->mSubMap;
     gc.mMapm->mCurrentMap = map;
 
+    gc.mObjm->mEntm->mPrevFocusedEnt = nullptr;
+    gc.mObjm->mEntm->mFocusedEnt = nullptr;
+    gc.mObjm->mEntm->mFocusedPc = nullptr;
+
     gc.mUim->mFocusIcon->SetTargetMap(gc.mMapm->mSubMap);
+    gc.mUim->mFocusIcon->mIsRender = false;
     gc.mUim->InitSubmapUIs();
     gc.mUim->mToolTipGrid = map;
 
@@ -260,6 +271,9 @@ void CityViewState::Enter(GameContext& gc)
     Map* map = gc.mMapm->mCityMap;
     
     gc.mTurnm->Enter(map);
+
+    gc.mUim->mFocusIcon->SetTargetMap(gc.mMapm->mCityMap);
+    gc.mUim->mFocusIcon->mIsRender = false;
     gc.mUim->mToolTipGrid = map;
     gc.mMapm->mCurrentMap = map;
 
@@ -306,8 +320,9 @@ void CityViewState::Render(GameContext& gc)
     gc.mMapm->mCityMap->RenderOnUpdate();
     //아이템 렌더링
     gc.mObjm->mItm->Render(gc.mMapm->mCityMap);
-    //툴팁 렌더링
+
     gc.mUim->mToolTip->Render();
+    gc.mUim->mFocusIcon->Render();
     gc.mUim->RenderUIs();    //ui렌더링
     gc.mUim->RenderMapUIs(gc.mMapm->mCityMap);
     //턴 종료 버튼

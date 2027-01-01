@@ -6,6 +6,7 @@
 #include <string>
 
 #include "game_object.h"
+#include "game_object_enum.h"
 #include "math.h"
 
 //전방 선언
@@ -100,10 +101,6 @@ class EntityManager {
     Uint64 mMaxMs {500};
 };
 
-enum class Demeanor {
-    Neutral, Hostile, Friendly
-};
-
 struct BodyPart {
     public:
     int mCount {0};
@@ -132,8 +129,6 @@ class Entity : public GameObject {
     //맵 관련 
     bool mIsOnMap {false}; //맵에 있나?
     int mTileId {-1}; //지금 서있는 타일 id
-    int mMapX {-1}; //실제 좌표
-    int mMapY {-1};
     int mXspeed {0};
     int mYspeed {0};
 

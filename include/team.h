@@ -4,12 +4,10 @@
 #include <unordered_map>
 #include <json.hpp>
 #include <SDL3/SDL.h>
+
 #include "math.h"
 #include "game_object.h"
-
-enum class TeamType {
-    Unknown, Friendly, Enemy, Neutral
-};
+#include "game_object_enum.h"
 
 class Texture;
 class Entity;
@@ -22,7 +20,7 @@ class Team : public GameObject{
     Team() = default;
     Team(int id);
 
-    TeamType mType {TeamType::Neutral};
+    Demeanor mDemeanor {Demeanor::Neutral};
     //식별용 아이디
     int mId = 0;
     //게임에서 사용할 이름
@@ -85,9 +83,14 @@ class TeamManager {
     void PutEntInTeam(Team* team, int entId); //팀에 엔티티 삽입
     void OutEntInTeam(Team* team, int id); //아이디에 해당하는 엔티티 제외
 
+    //포커스
+    void FocusTeam(Team* team);
+
     void LinkEntsToTeam(Team* team, const std::set<int>& entIds); //여러개의 엔티티를 팀이 참조하게 함
 
     GameContext* mGctx {nullptr};
+
+    Team* mFocusedTeam {nullptr};
 
     //현재 서브맵에 입장한 팀
     Team* mSubmapTeam {nullptr};

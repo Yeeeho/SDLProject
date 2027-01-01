@@ -11,6 +11,7 @@
 //전방선언 리스트
 enum class EqType;
 struct GameContext;
+class GameObject;
 class ObjectManager;
 class UIManager;
 class GameStateManager;
@@ -175,13 +176,12 @@ class IconUI {
 
     void Render();
     void RenderByMap();
-    void RenderByEnt();
+    void RenderByTarget();
     void HandleEvent(SDL_Event& e, GameContext& gc, float mouseX, float mouseY);
 
     //setter
     void SetTargetMap(Map* map);
-    void SetRenderTarget(int x, int y, Demeanor* demeanor);
-    void SetRenderTarget(Entity* ent);
+    void SetRenderTarget(GameObject* go, Demeanor* demeanor);
 
     void SetDimension(int x, int y, int w, int h);
     void ChangeByDemeanor(Entity* ent);
@@ -192,9 +192,8 @@ class IconUI {
     
     private:
     int mX {0}, mY {0}, mW {0}, mH {0};
-    int RefX {0}, RefY {0}, RefW {0}, RefH {0};
+    GameObject* mTargetObj {nullptr};
 
-    Entity* mTargetEnt {nullptr};
     Map* mTargetMap {nullptr};
 };
 

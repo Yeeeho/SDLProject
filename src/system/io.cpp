@@ -262,8 +262,8 @@ void CharacterIO::AddCommonEntityStat(Entity *ent, ojson& oj)
     oj += {"id", ent->mId};
     oj += {"is_on_map", ent->mIsOnMap};
     oj += {"tile_id", ent->mTileId};
-    oj += {"map_x", ent->mMapX};
-    oj += {"map_y", ent->mMapY};
+    oj += {"map_x", ent->mPos.x};
+    oj += {"map_y", ent->mPos.y};
 
     oj += {"str", ent->mStr};
     oj += {"end", ent->mEnd};
@@ -285,8 +285,8 @@ void CharacterIO::LoadCommonEntityStat(Entity *ent, const ojson &entdata)
 {
     ent->mIsOnMap = entdata["is_on_map"].get<bool>();
     ent->mTileId = entdata["tile_id"].get<int>();
-    ent->mMapX = entdata["map_x"].get<int>();
-    ent->mMapY = entdata["map_y"].get<int>();
+    ent->mPos.x = entdata["map_x"].get<int>();
+    ent->mPos.y = entdata["map_y"].get<int>();
 
     ent->mStr = entdata["str"].get<int>();
     ent->mEnd = entdata["end"].get<int>();

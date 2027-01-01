@@ -914,8 +914,8 @@ void IconUI::Render()
     if (!mIsRender) return;
 
     if (mTargetMap) {
-        if (mTargetEnt) RenderByEnt();
-        else if (!mTargetEnt) RenderByMap();
+        if (mTargetObj) RenderByTarget();
+        else if (!mTargetObj) RenderByMap();
     }
 }
 
@@ -927,10 +927,10 @@ void IconUI::RenderByMap()
     );
 }
 
-void IconUI::RenderByEnt()
+void IconUI::RenderByTarget()
 {
     Camera* cam = mTargetMap->mCam;
-    mTex->Render(mTargetEnt->mMapX - cam->mSight.x, mTargetEnt->mMapY - cam->mSight.y,
+    mTex->Render(mTargetObj->mPos.x - cam->mSight.x, mTargetObj->mPos.y - cam->mSight.y,
         nullptr, mTargetMap->mTileLen, mTargetMap->mTileLen
     );
 }
@@ -954,17 +954,13 @@ void IconUI::SetTargetMap(Map *map)
     mTargetMap = map;
 }
 
-void IconUI::SetRenderTarget(int x, int y, Demeanor* demeanor)
+void IconUI::SetRenderTarget(GameObject* go, Demeanor* demeanor)
 {
+    mTargetObj = go;
     if (*demeanor == Demeanor::Neutral) mTex->LoadFromFile("images/ui/focus.png");
     else if (*demeanor == Demeanor::Friendly) mTex->LoadFromFile("images/ui/focus_friendly.png");
     else if (*demeanor == Demeanor::Hostile) mTex->LoadFromFile("images/ui/focus_hostile.png");
-}
-
-void IconUI::SetRenderTarget(Entity *ent)
-{
-    mTargetEnt = ent;
-    ChangeByDemeanor(ent);
+    else if (*demeanor == Demeanor::Unknown) mTex->LoadFromFile("images/ui/focus.png");
 }
 
 void IconUI::SetDimension(int x, int y, int w, int h)

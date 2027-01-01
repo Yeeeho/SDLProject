@@ -270,15 +270,23 @@ void MapTile::HandleEvent(SDL_Event &e, GameContext &gc, float mouseX, float mou
     if (!System::sIsLeftMouseClicked || e.type != SDL_EVENT_MOUSE_BUTTON_UP) return;
     //클릭 후 버튼 업 감지
 
-    PawnTeam* pt = gc.mObjm->mTeamm->GetPawnTeamByTId(mId);
-    Team* t = gc.mObjm->mTeamm->GetNpcTeamByTId(mId);
+    TeamManager* tm = gc.mObjm->mTeamm;
+    PawnTeam* pt = tm->GetPawnTeamByTId(mId);
+    Team* t = tm->GetNpcTeamByTId(mId);
 
+    Team* targetTeam {nullptr};
     if (pt) {
-        SDL_Log("pawn team here");
+        targetTeam = pt;
     }
     else if (t) {
-        SDL_Log("npc team here");
+        targetTeam = t;
     }
+
+    if (targetTeam) {
+        tm->FocusTeam(targetTeam);
+    }
+
+    
 }
 
 void MapTile::ChangeTexture(std::string path)
